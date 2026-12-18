@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Lernkarten mit Spaced Repetition</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="display: flex; flex-direction: column; gap: 14px; width: 100%; box-sizing: border-box; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.1">Lernkarten</h1>
+<span style="font-size: 13px; color: #5E6257">{{levelNote}}</span>
+</div>
+<button onClick="{{toggleInfo}}" style="min-height: 44px; padding: 0 10px; border-radius: 8px; border: 1px solid #D2CFC5; background: #FFFFFF; color: #4B5E2A; font-size: 14px; font-weight: 600">So lernst du</button>
+</div>
+
+<sc-if value="{{info}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8; font-size: 14px; line-height: 1.45">
+<span style="font-weight: 600">Die App merkt sich, wie gut du jede Karte kannst.</span>
+<span>Frage lesen, Antwort im Kopf geben, umdrehen und ehrlich bewerten: <b>Nochmal</b> (gewusst? nein), <b>Schwer</b>, <b>Gut</b> oder <b>Leicht</b>.</span>
+<span>Was du gut kannst, kommt erst nach Tagen oder Wochen wieder. Was du nicht wusstest, kommt nach wenigen Minuten nochmal. So lernst du nur das, was noch nicht sitzt.</span>
+<span>Mit Prüfungsdatum verteilt die App die neuen Karten auf die Tage bis zur Prüfung und legt die Wiederholungen so, dass jede Karte kurz vor der Prüfung noch einmal drankommt.</span>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<label for="exam-date" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 1px; color: #5E6257">PRÜFUNGSDATUM</label>
+<sc-if value="{{hasExam}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{clearExam}}" style="min-height: 36px; padding: 0 8px; border: none; background: transparent; color: #5E6257; font-size: 13px; font-weight: 600; text-decoration: underline">Entfernen</button>
+</sc-if>
+</div>
+<input id="exam-date" type="date" value="{{exam}}" onChange="{{setExam}}" style="height: 46px; box-sizing: border-box; width: 100%; padding: 0 12px; border-radius: 8px; border: 1px solid #A9ABA2; background: #FFFFFF; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 16px">
+<div style="{{planStyle}}">
+<span style="font-size: 15px; font-weight: 700">{{planTitle}}</span>
+<span style="font-size: 13px; line-height: 1.4">{{planText}}</span>
+</div>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8">
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; color: #9A4A2A">{{dueN}}</span>
+<span style="font-size: 12px; color: #5E6257">fällig</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8">
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; color: #4B5E2A">{{newN}}</span>
+<span style="font-size: 12px; color: #5E6257">neu heute</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8">
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; color: #4E7A2E">{{sureN}}</span>
+<span style="font-size: 12px; color: #5E6257">sicher {{sureLabel}}</span>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #E2E0D8" role="img" aria-label="{{legend}}">
+<div style="{{sureW}}"></div>
+<div style="{{learnW}}"></div>
+<div style="{{freshW}}"></div>
+</div>
+<span style="font-size: 12px; color: #5E6257">{{legend}}</span>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="8">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+
+<sc-if value="{{canStart}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{start}}" style="height: 52px; border-radius: 8px; border: none; background: #4B5E2A; color: #FFFFFF; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 17px; font-weight: 600">{{startLabel}}</button>
+</sc-if>
+<sc-if value="{{noStart}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 8px; background: #E3EDD6; color: #2F4F1A; font-size: 15px; font-weight: 600; text-align: center; padding: 0 12px">Für heute alles erledigt ({{filterNote}})</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8">
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 1px; color: #5E6257">EIGENE KARTEN</span>
+<span style="font-size: 13px; line-height: 1.4; color: #5E6257">{{ownNote}}</span>
+<div style="display: flex; gap: 8px">
+<button onClick="{{newCard}}" style="flex: 1; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #4B5E2A; background: transparent; color: #4B5E2A; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 15px; font-weight: 600">+ Neue Karte</button>
+<sc-if value="{{hasOwn}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{goMine}}" style="flex: 1; min-height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #4B5E2A; background: transparent; color: #4B5E2A; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 15px; font-weight: 600">Meine Karten ({{ownCount}})</button>
+</sc-if>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 16px; font-weight: 600; letter-spacing: 1px; color: #5E6257">NACH MARCH-PAWS</span>
+<sc-for list="{{cats}}" as="m" hint-placeholder-count="7">
+<button onClick="{{m.pick}}" style="display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8; text-align: left; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif">
+<span style="width: 34px; height: 34px; flex-shrink: 0; border-radius: 6px; background: #4B5E2A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 20px; font-weight: 700">{{m.letter}}</span>
+<span style="display: flex; flex-direction: column; gap: 4px; flex: 1; min-width: 0">
+<span style="display: flex; justify-content: space-between; gap: 8px"><span style="font-size: 15px; font-weight: 600">{{m.label}}</span><span style="font-size: 12px; color: #5E6257; white-space: nowrap">{{m.sub}}</span></span>
+<span style="display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: #E2E0D8"><span style="{{m.sureW}}"></span><span style="{{m.learnW}}"></span></span>
+</span>
+</button>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; border: 1px dashed #A9ABA2">
+<span style="font-size: 12px; color: #5E6257">{{testNote}}</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<button onClick="{{plusDay}}" style="min-height: 44px; border-radius: 8px; border: 1px solid #1E211B; background: transparent; color: #5E6257; font-size: 14px; font-weight: 600">+1 Tag vorspulen</button>
+<button onClick="{{resetAll}}" style="min-height: 44px; border-radius: 8px; border: 1px solid #D2CFC5; background: transparent; color: #5E6257; font-size: 14px; font-weight: 600">Alles zurücksetzen</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isStudy}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #5E6257; white-space: nowrap">{{sessPos}}</span>
+<div style="flex: 1; height: 6px; border-radius: 3px; background: #E2E0D8"><div style="{{barW}}"></div></div>
+<span style="font-size: 13px; color: #5E6257; white-space: nowrap">{{sessLeft}}</span>
+<button onClick="{{quit}}" style="min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #D2CFC5; background: #FFFFFF; color: #1E211B; font-size: 13px; font-weight: 600">Beenden</button>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 14px; min-height: 380px; box-sizing: border-box; padding: 18px; border-radius: 14px; background: #FFFFFF; border: 2px solid #D2CFC5">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="{{card.phaseStyle}}">{{card.phase}}</span>
+<span style="font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #5E6257; border: 1px solid #D2CFC5; border-radius: 4px; padding: 2px 6px">{{card.state}}</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<span style="font-size: 12px; color: #5E6257; border: 1px solid #D2CFC5; border-radius: 4px; padding: 2px 6px">{{card.cat}}</span>
+<span style="font-size: 12px; color: #5E6257; border: 1px solid #D2CFC5; border-radius: 4px; padding: 2px 6px">{{card.lv}}</span>
+</div>
+<span style="font-size: 21px; line-height: 1.35; font-weight: 600">{{card.q}}</span>
+<sc-if value="{{flipped}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 12px; border-top: 2px solid #4B5E2A">
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 13px; letter-spacing: 1.5px; font-weight: 600; color: #4B5E2A">ANTWORT</span>
+<span style="font-size: 17px; line-height: 1.45; white-space: pre-line">{{card.a}}</span>
+<span style="{{card.srcStyle}}">{{card.src}}</span>
+<sc-if value="{{card.own}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{editCur}}" style="align-self: flex-start; min-height: 36px; padding: 0 10px; border-radius: 6px; border: 1px solid #D2CFC5; background: #FFFFFF; color: #4B5E2A; font-size: 13px; font-weight: 600">Karte bearbeiten</button>
+</sc-if>
+</div>
+</sc-if>
+</div>
+
+<sc-if value="{{notFlipped}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{flip}}" style="height: 56px; border-radius: 8px; border: none; background: #4B5E2A; color: #FFFFFF; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 17px; font-weight: 600">Antwort zeigen</button>
+</sc-if>
+<sc-if value="{{flipped}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #5E6257; text-align: center">Wie gut wusstest du es? Darunter: wann die Karte wiederkommt.</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{grades}}" as="g" hint-placeholder-count="4">
+<button onClick="{{g.pick}}" style="{{g.style}}"><span style="font-size: 15px; font-weight: 700">{{g.name}}</span><span style="font-size: 12px; opacity: 0.9">{{g.when}}</span></button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isMine}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.1">Eigene Karten</h1>
+<button onClick="{{goHome}}" style="min-height: 40px; padding: 0 10px; border-radius: 8px; border: 1px solid #D2CFC5; background: #FFFFFF; color: #1E211B; font-size: 13px; font-weight: 600">Übersicht</button>
+</div>
+<button onClick="{{newCard}}" style="height: 50px; border-radius: 8px; border: none; background: #4B5E2A; color: #FFFFFF; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 16px; font-weight: 600">+ Neue Karte</button>
+<sc-if value="{{noOwn}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; color: #5E6257; text-align: center; padding: 16px 0">Noch keine eigenen Karten.</span>
+</sc-if>
+<sc-for list="{{ownList}}" as="o" hint-placeholder-count="3">
+<button onClick="{{o.edit}}" style="display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: 10px; background: #FFFFFF; border: 1px solid #E2E0D8; text-align: left; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif">
+<span style="font-size: 15px; font-weight: 600; line-height: 1.35">{{o.q}}</span>
+<span style="font-size: 12px; color: #5E6257">{{o.sub}} · antippen zum Bearbeiten</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isEdit}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px">
+<h1 style="margin: 0; font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 30px; font-weight: 700; line-height: 1.1">{{editTitle}}</h1>
+<label for="own-q" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #5E6257">FRAGE</label>
+<textarea id="own-q" rows="3" value="{{draft.q}}" onChange="{{setQ}}" placeholder="z. B. Welche Tourniquet-Größe passt bei uns ins IFAK?" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #A9ABA2; background: #FFFFFF; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 16px; line-height: 1.4; resize: vertical"></textarea>
+<label for="own-a" style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #5E6257">ANTWORT</label>
+<textarea id="own-a" rows="4" value="{{draft.a}}" onChange="{{setA}}" placeholder="Antwort, gern mit Zeilenumbrüchen" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #A9ABA2; background: #FFFFFF; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 16px; line-height: 1.4; resize: vertical"></textarea>
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #5E6257">KATEGORIE</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{catOpts}}" as="c" hint-placeholder-count="7">
+<button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 1px; color: #5E6257">PHASE</span>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{phOpts}}" as="c" hint-placeholder-count="4">
+<button onClick="{{c.pick}}" style="{{c.style}}">{{c.label}}</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #5E6257; line-height: 1.4">Eigene Karten lernst du genauso wie alle anderen: mit Wiederholungen und passend zum Prüfungsdatum. Sie sind als „Eigene Karte“ markiert.</span>
+<button onClick="{{saveDraft}}" style="{{saveStyle}}">Speichern</button>
+<div style="display: flex; gap: 8px">
+<button onClick="{{cancelDraft}}" style="flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid #D2CFC5; background: #FFFFFF; color: #1E211B; font-size: 15px; font-weight: 600">Abbrechen</button>
+<sc-if value="{{isOld}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{delDraft}}" style="flex: 1; min-height: 44px; border-radius: 8px; border: 1px solid #9A4A2A; background: transparent; color: #9A4A2A; font-size: 15px; font-weight: 600">Löschen</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 12px; align-items: center; text-align: center; padding: 28px 8px">
+<svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#4E7A2E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9"/></svg>
+<span style="font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 28px; font-weight: 700">{{doneTitle}}</span>
+<span style="font-size: 15px; line-height: 1.45">{{doneText}}</span>
+<span style="font-size: 14px; color: #5E6257">{{tomorrowText}}</span>
+<button onClick="{{goHome}}" style="height: 50px; padding: 0 28px; border-radius: 8px; border: 1px solid #4B5E2A; background: transparent; color: #4B5E2A; font-size: 16px; font-weight: 600">Zur Übersicht</button>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"level":{"editor":"enum","options":["1","2","3","4"],"default":"2"},"startView":{"editor":"enum","options":["home","study"],"default":"home"},"$preview":{"width":390,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    let d = {};
+    try { d = JSON.parse(window.localStorage.getItem('tccc-lernkarten-v1') || '{}') || {}; } catch (e) { d = {}; }
+    this.state = { db: d.db || {}, exam: d.exam || '', off: d.off || 0, newLog: d.newLog || {}, own: Array.isArray(d.own) ? d.own : [], draft: null, view: null, filter: 'Alle', queue: [], flipped: false, sess: { n: 0, again: 0, good: 0, total: 0 }, info: false };
+  }
+  cards() {
+    if (!this._cards) this._cards = [
+      // ---------- T: Taktik & Ablauf ----------
+      { id: 't01', lv: 1, m: 'T', ph: 'CUF', q: 'Unter Beschuss: Was ist deine erste Maßnahme?', a: 'Feuer erwidern und Deckung nehmen.\nFeuerüberlegenheit schützt auch den Verwundeten.', src: 'Care Under Fire 1' },
+      { id: 't02', lv: 1, m: 'T', ph: 'CUF', q: 'Was soll ein ansprechbarer Verwundeter unter Beschuss tun?', a: 'Wenn möglich weiterkämpfen, selbst in Deckung gehen und Selbsthilfe leisten.', src: 'Care Under Fire 2–3' },
+      { id: 't03', lv: 1, m: 'T', ph: 'CUF', q: 'Welche medizinische Maßnahme ist unter Beschuss vorgesehen?', a: 'Nur lebensbedrohliche äußere Blutungen stoppen (Tourniquet), wenn taktisch möglich.\nAtemwegsmaßnahmen erst in der Tactical Field Care.', src: 'Care Under Fire 6–7' },
+      { id: 't04', lv: 1, m: 'T', ph: 'CUF', q: 'Kamerad sitzt in einem brennenden Fahrzeug. Was tust du?', a: 'Herausholen, an einen relativ sicheren Ort bringen und den Brennvorgang stoppen.', src: 'Care Under Fire 5' },
+      { id: 't05', lv: 1, m: 'T', ph: 'CUF', q: 'Was ist unter Beschuss neben der Blutstillung noch wichtig für den Verwundeten?', a: 'Ihn vor weiteren Verletzungen schützen und in Deckung bringen (lassen).', src: 'Care Under Fire 3–4' },
+      { id: 't06', lv: 1, m: 'T', ph: 'TFC', q: 'Was ist der erste Schritt in der Tactical Field Care?', a: 'Sicherung (Perimeter) nach Einsatzgrundsätzen einrichten und die taktische Lage im Blick behalten.', src: 'Tactical Field Care 1' },
+      { id: 't07', lv: 1, m: 'T', ph: 'ALL', q: 'Welche drei Phasen kennt TCCC?', a: '1. Care Under Fire (unter Beschuss)\n2. Tactical Field Care\n3. Tactical Evacuation Care (TACEVAC)', src: 'Gliederung der Leitlinie' },
+      { id: 't08', lv: 1, m: 'T', ph: 'ALL', q: 'Wofür steht MARCH?', a: 'M – Massive Blutung\nA – Atemwege\nR – Atmung (Respiration)\nC – Kreislauf (Circulation)\nH – Hypothermie / Kopfverletzung', src: null },
+      { id: 't09', lv: 1, m: 'T', ph: 'ALL', q: 'Wofür steht PAWS (nach MARCH)?', a: 'P – Schmerz (Pain)\nA – Antibiotika\nW – Wunden\nS – Schienung (Splinting)', src: null },
+      { id: 't10', lv: 2, m: 'T', ph: 'TEC', q: 'Was umfasst der Begriff TACEVAC?', a: 'Beide Arten der taktischen Evakuierung: CASEVAC und MEDEVAC.', src: 'TACEVAC, Einleitung' },
+      { id: 't11', lv: 1, m: 'T', ph: 'TFC', q: 'Worauf dokumentierst du Befunde und Maßnahmen?', a: 'Auf der TCCC-Verwundetenkarte. Sie geht mit dem Verwundeten zur nächsten Versorgungsstufe.', src: 'Tactical Field Care 19' },
+      { id: 't12', lv: 1, m: 'T', ph: 'TFC', q: 'Was meldest du so früh wie möglich an die Führung?', a: 'Zustand der Verwundeten und den Evakuierungsbedarf.', src: 'Tactical Field Care 18b' },
+      { id: 't13', lv: 2, m: 'T', ph: 'TFC', q: 'Welche Informationen gibst du an das Evakuierungspersonal weiter?', a: 'Verletzungsmechanismus, Verletzungen, Zeichen/Symptome und durchgeführte Maßnahmen.', src: 'Tactical Field Care 18c' },
+      { id: 't14', lv: 2, m: 'T', ph: 'TEC', q: 'Übergabe an TACEVAC: Was musst du mindestens melden?', a: 'Stabil oder instabil, festgestellte Verletzungen, durchgeführte Maßnahmen.', src: 'TACEVAC 1b' },
+      { id: 't15', lv: 1, m: 'T', ph: 'TFC', q: 'Wie sprichst du mit dem Verwundeten?', a: 'Ermutigen, beruhigen und erklären, was du tust.', src: 'Tactical Field Care 18a' },
+      { id: 't16', lv: 1, m: 'T', ph: 'TFC', q: 'Vorbereitung zur Evakuierung: Was gehört dazu?', a: 'TCCC-Karte am Verwundeten sichern, lose Verbandsenden und Wärmeschutz sichern, Tragengurte festziehen, gehfähige Verwundete einweisen, Evakuierungspunkt sichern.', src: 'Tactical Field Care 20' },
+      { id: 't17', lv: 1, m: 'T', ph: 'TFC', q: 'Die lebensbedrohlichen Verletzungen sind versorgt. Was folgt?', a: 'Nach weiteren Wunden suchen und alle bekannten Wunden versorgen.', src: 'Tactical Field Care 13–14' },
+      { id: 't18', lv: 2, m: 'T', ph: 'TFC', q: 'Was tust du, wenn es mehrere Verwundete gibt?', a: 'Sichten (Triage): Verwundete nach Dringlichkeit einteilen.', src: 'Tactical Field Care 2' },
+    
+      // ---------- M: Massive Blutung ----------
+      { id: 'm01', lv: 1, m: 'M', ph: 'CUF', q: 'Wo legst du unter Beschuss das Tourniquet an?', a: 'Über der Uniform, deutlich oberhalb (körpernah) der Blutung.', src: 'Care Under Fire 6c' },
+      { id: 'm02', lv: 1, m: 'M', ph: 'CUF', q: 'Die Blutungsquelle ist nicht erkennbar. Wo kommt das Tourniquet hin?', a: '„High and tight“: so weit oben wie möglich an der verletzten Extremität. Dann in Deckung.', src: 'Care Under Fire 6c' },
+      { id: 'm03', lv: 1, m: 'M', ph: 'CUF', q: 'Wer stoppt unter Beschuss die Blutung zuerst, wenn er kann?', a: 'Der Verwundete selbst (Selbsthilfe).', src: 'Care Under Fire 6a' },
+      { id: 'm04', lv: 1, m: 'M', ph: 'TFC', q: 'Wo sitzt das Tourniquet in der Tactical Field Care?', a: 'Direkt auf der Haut, 5–7,5 cm (2–3 Zoll) oberhalb der Blutung.', src: 'Tactical Field Care 3a' },
+      { id: 'm05', lv: 1, m: 'M', ph: 'TFC', q: 'Das erste Tourniquet stoppt die Blutung nicht. Was tust du?', a: 'Ein zweites Tourniquet direkt daneben (Seite an Seite) anlegen.', src: 'Tactical Field Care 3a' },
+      { id: 'm06', lv: 1, m: 'M', ph: 'TFC', q: 'Woran erkennst du, dass das Tourniquet richtig sitzt?', a: 'Die Blutung steht und (ohne Amputation) ist kein Puls unterhalb mehr tastbar.', src: 'Tactical Field Care 6a2' },
+      { id: 'm07', lv: 1, m: 'M', ph: 'TFC', q: 'Wann ist ein Extremitäten-Tourniquet die richtige Wahl?', a: 'Bei lebensbedrohlicher äußerer Blutung an Arm oder Bein und bei jeder traumatischen Amputation.', src: 'Tactical Field Care 3a' },
+      { id: 'm08', lv: 1, m: 'M', ph: 'TFC', q: 'Ein Tourniquet aus der Care Under Fire sitzt über der Uniform. Was tust du in der Tactical Field Care?', a: 'Wunde freilegen, prüfen ob es nötig ist. Wenn ja: zweites Tourniquet direkt auf der Haut 5–7,5 cm oberhalb, dann das erste lockern.', src: 'Tactical Field Care 6a2' },
+      { id: 'm09', lv: 1, m: 'M', ph: 'TFC', q: 'Was schreibst du auf Tourniquet und TCCC-Karte?', a: 'Die Uhrzeit der Anlage (auch Nachlegen, Umwandeln, Abnehmen). Mit Permanentmarker.', src: 'Tactical Field Care 6a4' },
+      { id: 'm10', lv: 1, m: 'M', ph: 'TFC', q: 'Darf ein Tourniquet unter Kleidung verdeckt bleiben?', a: 'Nein. Alle Tourniquets freilegen und deutlich mit Uhrzeit markieren.', src: 'Tactical Field Care 6a4' },
+      { id: 'm11', lv: 1, m: 'M', ph: 'TFC', q: 'Woran erkennst du einen hämorrhagischen Schock?', a: 'Veränderter Bewusstseinszustand (ohne Kopfverletzung) und/oder schwacher oder fehlender Puls am Handgelenk (Radialispuls).', src: 'Tactical Field Care 3d' },
+      { id: 'm12', lv: 1, m: 'M', ph: 'TFC', q: 'Womit beginnst du bei M in der Tactical Field Care?', a: 'Nach übersehenen Blutungen suchen und alle Blutungsquellen kontrollieren.', src: 'Tactical Field Care 3a' },
+      { id: 'm13', lv: 1, m: 'M', ph: 'TFC', q: 'Blutung ist nicht lebensbedrohlich. Womit versorgst du sie?', a: 'Mit einem Druckverband (Notfallverband).', src: null },
+      { id: 'm14', lv: 2, m: 'M', ph: 'TFC', q: 'Starke Blutung an Leiste, Achsel oder Hals – kein Tourniquet möglich. Was nimmst du?', a: 'Hämostatische Gaze: Wunde damit austamponieren.', src: 'Tactical Field Care 3b' },
+      { id: 'm15', lv: 2, m: 'M', ph: 'TFC', q: 'Wie lange drückst du nach dem Austamponieren mit hämostatischer Gaze?', a: 'Mindestens 3 Minuten direkter Druck.', src: 'Tactical Field Care 3b' },
+      { id: 'm16', lv: 2, m: 'M', ph: 'TFC', q: 'Der hämostatische Verband stoppt die Blutung nicht. Was nun?', a: 'Entfernen und einen neuen Verband gleicher oder anderer Art einbringen.', src: 'Tactical Field Care 3b' },
+      { id: 'm17', lv: 2, m: 'M', ph: 'TFC', q: 'Wundtamponade: Wie gehst du vor?', a: 'Wunde freilegen, Blutungsquelle suchen, Gaze direkt auf die Quelle stopfen, bis die Wunde gefüllt ist, 3 Minuten drücken, Druckverband darüber.', src: null },
+      { id: 'm18', lv: 2, m: 'M', ph: 'TFC', q: 'Welche drei Bedingungen müssen erfüllt sein, damit ein Tourniquet umgewandelt werden darf?', a: '1. Kein Schock\n2. Wunde kann eng überwacht werden\n3. Keine Amputation', src: 'Tactical Field Care 6a3' },
+      { id: 'm19', lv: 2, m: 'M', ph: 'TFC', q: 'Bis wann darfst du als ASM/CLS ein Tourniquet umwandeln?', a: 'Nicht später als 2 Stunden nach Anlage – außer auf Anweisung von CMC/CPP oder höherem Sanitätspersonal. Sonst liegen lassen und überwachen.', src: 'Tactical Field Care 6a3' },
+      { id: 'm20', lv: 2, m: 'M', ph: 'TFC', q: 'Ein Tourniquet liegt seit über 6 Stunden. Abnehmen?', a: 'Nein – nur wenn enge Überwachung und Labor verfügbar sind.', src: 'Tactical Field Care 6a3' },
+      { id: 'm21', lv: 2, m: 'M', ph: 'TFC', q: 'Bei der Kontrolle stellst du fest: Das Tourniquet war gar nicht nötig. Was tust du?', a: 'Tourniquet abnehmen und die Uhrzeit der Abnahme auf der TCCC-Karte notieren.', src: 'Tactical Field Care 6a2' },
+    
+      // ---------- A: Atemwege ----------
+      { id: 'a01', lv: 1, m: 'A', ph: 'TFC', q: 'Bewusstloser Verwundeter: Wie lagerst du ihn?', a: 'Stabile Seitenlage, Kopf überstreckt, Kinn weg von der Brust.', src: 'Tactical Field Care 4d' },
+      { id: 'a02', lv: 1, m: 'A', ph: 'TFC', q: 'Ansprechbarer Verwundeter mit Gesichtsverletzung. Welche Position?', a: 'Jede Position, in der er seinen Atemweg am besten schützt – auch sitzend und nach vorn gebeugt.', src: 'Tactical Field Care 4c' },
+      { id: 'a03', lv: 1, m: 'A', ph: 'TFC', q: 'Was prüfst du bei A zuerst?', a: 'Ob der Atemweg frei ist.', src: 'Tactical Field Care 4a' },
+      { id: 'a04', lv: 1, m: 'A', ph: 'TFC', q: 'Nur penetrierende Verletzung (z. B. Schuss). Halswirbelsäule stabilisieren?', a: 'Nein, bei rein penetrierendem Trauma nicht nötig.', src: 'Tactical Field Care 4h' },
+      { id: 'a05', lv: 2, m: 'A', ph: 'TFC', q: 'Wann legst du einen Wendeltubus?', a: 'Bei gestörter Atmung mit Sauerstoffsättigung unter 90 % (unter 92 % bei Schädel-Hirn-Trauma), die sich nicht anders beheben lässt. Passende Größe, dann mit Beutel beatmen.', src: 'Tactical Field Care 5e' },
+      { id: 'a06', lv: 2, m: 'A', ph: 'TFC', q: 'Wie bestimmst du die Länge des Wendeltubus?', a: 'Von der Nasenspitze bis zum Ohrläppchen.', src: null },
+      { id: 'a07', lv: 2, m: 'A', ph: 'TFC', q: 'Wie führst du den Wendeltubus ein?', a: 'Mit Gleitgel, Abschrägung zur Nasenscheidewand, gerade nach hinten entlang des Nasenbodens (nicht nach oben), unter leichtem Drehen.', src: null },
+      { id: 'a08', lv: 2, m: 'A', ph: 'TFC', q: 'Blut oder Erbrochenes im Mund. Was nutzt du, wenn vorhanden?', a: 'Absaugung, wenn verfügbar und sinnvoll.', src: 'Tactical Field Care 4e' },
+      { id: 'a09', lv: 2, m: 'A', ph: 'TFC', q: 'Was kontrollierst du nach Atemwegsmaßnahmen regelmäßig?', a: 'Sauerstoffsättigung, CO₂-Messung (wenn vorhanden) und ob der Atemweg frei bleibt. Der Zustand kann sich ändern.', src: 'Tactical Field Care 4g' },
+      { id: 'a10', lv: 2, m: 'A', ph: 'TFC', q: 'Verbrennungen im Gesicht nach Brand in geschlossenem Raum. Worauf achtest du?', a: 'Mögliches Inhalationstrauma: Atemweg und Sauerstoffsättigung engmaschig überwachen.', src: 'Tactical Field Care 15b' },
+      { id: 'a11', lv: 2, m: 'A', ph: 'TFC', q: 'Ateminsuffizienz nach Schmerzmittelgabe. Was tust du zuerst?', a: 'Atemweg neu ausrichten („Schnüffelposition“). Hilft das nicht: beatmen.', src: 'Tactical Field Care 11c7' },
+    
+      // ---------- R: Atmung ----------
+      { id: 'r01', lv: 1, m: 'R', ph: 'TFC', q: 'Offene Brustkorbverletzung: Was tust du sofort?', a: 'Sofort ein ventiliertes Chest Seal auf die Wunde. Ist keins da: ein unventiliertes.', src: 'Tactical Field Care 5b' },
+      { id: 'r02', lv: 1, m: 'R', ph: 'TFC', q: 'Chest Seal sitzt. Worauf überwachst du den Verwundeten?', a: 'Auf einen sich entwickelnden Spannungspneumothorax.', src: 'Tactical Field Care 5b' },
+      { id: 'r03', lv: 1, m: 'R', ph: 'TFC', q: 'Du hast eine Brustwunde verschlossen. Woran denkst du noch?', a: 'Nach einer Austrittswunde suchen (Rücken, Achsel) und diese ebenfalls verschließen.', src: null },
+      { id: 'r04', lv: 2, m: 'R', ph: 'TFC', q: 'Wann vermutest du einen Spannungspneumothorax?', a: 'Rumpfverletzung (penetrierend oder stumpf) oder Explosionsverletzung plus mindestens eins:\n• schwere oder zunehmende Atemnot\n• schwere oder zunehmende schnelle Atmung\n• einseitig fehlendes/abgeschwächtes Atemgeräusch\n• Sättigung unter 90 %\n• Schock\n• Kreislaufstillstand ohne tödliche Wunde', src: 'Tactical Field Care 5a1' },
+      { id: 'r05', lv: 2, m: 'R', ph: 'TFC', q: 'Verdacht auf Spannungspneu – der Verwundete hat ein Chest Seal. Was tust du der Reihe nach?', a: '1. Chest Seal „burpen“ (Rand anheben, Luft entweichen lassen) oder entfernen\n2. Pulsoxymeter anlegen\n3. Rücken- oder Seitenlage (wach mit Gesichtsverletzung: sitzen lassen)\n4. Keine Besserung: Nadeldekompression auf der verletzten Seite (Sanitätspersonal)', src: 'Tactical Field Care 5a2' },
+      { id: 'r06', lv: 2, m: 'R', ph: 'TFC', q: 'Was passiert, wenn ein Spannungspneu nicht behandelt wird?', a: 'Atemnot → Schock → traumatischer Kreislaufstillstand.', src: 'Tactical Field Care 5a1' },
+      { id: 'r07', lv: 2, m: 'R', ph: 'TFC', q: 'Wie lagerst du bei Verdacht auf Spannungspneu?', a: 'Rückenlage oder stabile Seitenlage – außer er ist wach und muss wegen Gesichtsverletzung sitzen.', src: 'Tactical Field Care 5a2' },
+      { id: 'r08', lv: 2, m: 'R', ph: 'TFC', q: 'Welches Messgerät legst du bei Spannungspneu-Verdacht an?', a: 'Pulsoxymeter.', src: 'Tactical Field Care 5a2' },
+      { id: 'r09', lv: 2, m: 'R', ph: 'TFC', q: 'Wann kann das Pulsoxymeter falsche Werte zeigen?', a: 'Bei Schock oder starker Unterkühlung.', src: 'Tactical Field Care 5c' },
+      { id: 'r10', lv: 2, m: 'R', ph: 'TFC', q: 'Womit beatmest du, wenn ein Wendeltubus liegt?', a: 'Mit einem 1000-ml-Beatmungsbeutel mit Maske.', src: 'Tactical Field Care 5e' },
+      { id: 'r11', lv: 2, m: 'R', ph: 'TFC', q: 'Woran erkennst du eine offene Brustkorbverletzung?', a: 'Wunde am Brustkorb, oft mit saugendem oder blubberndem Geräusch und Luftblasen im Blut.', src: null },
+    
+      // ---------- C: Kreislauf ----------
+      { id: 'c01', lv: 1, m: 'C', ph: 'TFC', q: 'Kein Puls, keine Atmung nach Explosion oder Schuss. Herz-Lungen-Wiederbelebung?', a: 'Auf dem Gefechtsfeld nicht erfolgreich – nicht versuchen. (Bei Rumpftrauma entlastet Sanitätspersonal vorher beidseits den Brustkorb.)', src: 'Tactical Field Care 17' },
+      { id: 'c02', lv: 2, m: 'C', ph: 'TEC', q: 'Wann darf in der TACEVAC eine Wiederbelebung versucht werden?', a: 'Wenn keine offensichtlich tödlichen Verletzungen vorliegen und bald eine Einrichtung mit OP erreicht wird – nicht auf Kosten des Auftrags oder anderer Verwundeter.', src: 'TACEVAC 16b' },
+      { id: 'c03', lv: 2, m: 'C', ph: 'TFC', q: 'Wann braucht ein Verwundeter einen i.v.- oder i.o.-Zugang?', a: 'Bei hämorrhagischem Schock oder hohem Schockrisiko – oder wenn er Medikamente braucht und nicht schlucken kann.', src: 'Tactical Field Care 6c' },
+      { id: 'c04', lv: 2, m: 'C', ph: 'TFC', q: 'Verwundeter ist nicht im Schock. Braucht er eine Infusion?', a: 'Nein, nicht sofort. Trinken ist erlaubt, wenn er wach ist und schlucken kann.', src: 'Tactical Field Care 6e3' },
+      { id: 'c05', lv: 2, m: 'C', ph: 'TFC', q: 'Woran erkennst du, dass die Schockbehandlung ausreicht?', a: 'Tastbarer Radialispuls, besseres Bewusstsein oder systolischer Blutdruck 100 mmHg.', src: 'Tactical Field Care 6e4' },
+      { id: 'c06', lv: 2, m: 'C', ph: 'TFC', q: 'Der Schock kommt nach der Behandlung zurück. Was prüfst du zuerst?', a: 'Alle Blutstillungen erneut kontrollieren, ob sie noch wirken.', src: 'Tactical Field Care 6e8' },
+      { id: 'c07', lv: 2, m: 'C', ph: 'TFC', q: 'Welche Flüssigkeit ist beim hämorrhagischen Schock am besten?', a: 'Vollblut (Gruppe 0, niedriger Titer, kalt gelagert).', src: 'Tactical Field Care 6e2' },
+    
+      // ---------- H: Hypothermie / Kopf ----------
+      { id: 'h01', lv: 1, m: 'H', ph: 'TFC', q: 'Wie verhinderst du Auskühlung? (Reihenfolge)', a: '1. Vom kalten Boden isolieren, Wind abschirmen\n2. Nasse Kleidung durch trockene ersetzen\n3. Aktive Wärmedecke auf Oberkörper und Achseln\n4. In die Hülle einpacken', src: 'Tactical Field Care 7b–e' },
+      { id: 'h02', lv: 1, m: 'H', ph: 'TFC', q: 'Wohin gehört die aktive Wärmedecke – und wohin nicht?', a: 'Auf den vorderen Oberkörper und in die Achseln. Nie direkt auf die Haut und nicht um den Rumpf wickeln: Verbrennungsgefahr.', src: 'Tactical Field Care 7d' },
+      { id: 'h03', lv: 1, m: 'H', ph: 'TFC', q: 'Warum ist Unterkühlung für Verwundete so gefährlich?', a: 'Kälte verschlechtert die Blutgerinnung – Blutungen werden schlimmer.', src: null },
+      { id: 'h04', lv: 1, m: 'H', ph: 'TFC', q: 'Was machst du mit der Schutzausrüstung des Verwundeten?', a: 'Wenn möglich am oder beim Verwundeten lassen.', src: 'Tactical Field Care 7b' },
+      { id: 'h05', lv: 1, m: 'H', ph: 'TEC', q: 'Wärmeschutz beim Transport: worauf achtest du?', a: 'Vor Wind und Niederschlag schützen – auch auf dem Evakuierungsmittel.', src: 'Tactical Field Care 7i' },
+      { id: 'h06', lv: 2, m: 'H', ph: 'TFC', q: 'Welche Verwundeten kühlen besonders leicht aus?', a: 'Verbrennungsopfer und Verwundete, die eine Volumentherapie bekommen.', src: 'Tactical Field Care 15i, 6e' },
+      { id: 'h07', lv: 2, m: 'H', ph: 'TFC', q: 'Wann gilt ein Schädel-Hirn-Trauma als mittelschwer oder schwer?', a: 'Kann 10 Minuten nach der Verletzung einfache Aufforderungen (Daumen hoch, zwei Finger, Blinzeln) nicht befolgen UND Kopfverletzung ohne andere Ursache.', src: 'Tactical Field Care 8b' },
+      { id: 'h08', lv: 2, m: 'H', ph: 'TFC', q: 'Unklar: Kopfverletzung oder Schock?', a: 'Im Zweifel den hämorrhagischen Schock behandeln.', src: 'Tactical Field Care 8b' },
+      { id: 'h09', lv: 2, m: 'H', ph: 'TFC', q: 'Schweres Schädel-Hirn-Trauma: Welche Zielwerte gelten?', a: 'Sauerstoffsättigung mindestens 92 %, systolischer Blutdruck über 100 mmHg (ohne Messgerät: normaler Radialispuls).', src: 'Tactical Field Care 8b' },
+      { id: 'h10', lv: 2, m: 'H', ph: 'TFC', q: 'Schädel-Hirn-Trauma ohne Schock: Wie lagerst du?', a: 'Kopf und Oberkörper über 30° hoch, Kopf gerade, Hals nicht verdrehen (wenn taktisch möglich).', src: 'Tactical Field Care 8c' },
+      { id: 'h11', lv: 2, m: 'H', ph: 'TFC', q: 'Offene Schädelverletzung: Was darfst du NICHT?', a: 'Nichts in die Wunde stopfen und die Wunde nicht verschließen. Nur oberflächlich abdecken; bei Blutung hämostatische Gaze auf die Oberfläche mit sanftem Druck.', src: 'Tactical Field Care 8e' },
+      { id: 'h12', lv: 2, m: 'H', ph: 'TFC', q: 'Wie oft prüfst du bei Schädel-Hirn-Trauma den neurologischen Zustand?', a: 'Alle 5–10 Minuten.', src: 'Tactical Field Care 8f' },
+      { id: 'h13', lv: 2, m: 'H', ph: 'TFC', q: 'Penetrierende Augenverletzung: Was tust du?', a: 'Schnellen Sehtest machen und dokumentieren, dann eine harte Augenklappe aufsetzen – KEIN Druckverband.', src: 'Tactical Field Care 9' },
+      { id: 'h14', lv: 2, m: 'H', ph: 'TFC', q: 'Wohin muss ein Verwundeter mit schwerem Schädel-Hirn-Trauma?', a: 'So schnell wie möglich zur Neurochirurgie: eine OP innerhalb von 5 Stunden verbessert das Ergebnis.', src: 'Tactical Field Care 8b' },
+    
+      // ---------- P: PAWS ----------
+      { id: 'p01', lv: 1, m: 'P', ph: 'TFC', q: 'Verwundeter bleibt einsatzfähig, hat aber Schmerzen. Was nimmt er?', a: 'Sein Wundmedikamenten-Set (Combat Wound Medication Pack) – selbst oder mit Hilfe eines Kameraden.', src: 'Tactical Field Care 11a' },
+      { id: 'p02', lv: 2, m: 'P', ph: 'TFC', q: 'Was ist im Wundmedikamenten-Set (CWMP)?', a: '• Paracetamol 1000–1300 mg alle 8 h\n• Meloxicam 15 mg einmal täglich\n• Suzetrigin 100 mg einmal, dann 50 mg alle 12 h', src: 'Tactical Field Care 11a' },
+      { id: 'p03', lv: 1, m: 'P', ph: 'TFC', q: 'Verwundeter ist nicht mehr einsatzfähig und hat starke Schmerzen. Was tust du?', a: 'Wundmedikamenten-Set geben lassen, falls noch nicht genommen, und Sanitätspersonal für stärkere Schmerzmittel holen.', src: 'Tactical Field Care 11b' },
+      { id: 'p04', lv: 2, m: 'P', ph: 'TFC', q: 'Was ist das Ziel der Schmerzbehandlung im Gefecht?', a: 'Erträgliche Schmerzen bei freiem Atemweg, erhaltener Atmung und klarem Kopf – nicht völlige Schmerzfreiheit.', src: 'Tactical Field Care 11c2' },
+      { id: 'p05', lv: 2, m: 'P', ph: 'TFC', q: 'Der Sanitäter will Ketamin geben. Was bereitest du vor?', a: 'Verwundeten entwaffnen, ggf. Funk trennen, Bewusstsein (AVPU) auf der TCCC-Karte dokumentieren.', src: 'Tactical Field Care 11c' },
+      { id: 'p06', lv: 2, m: 'P', ph: 'TFC', q: 'Wann sind Antibiotika angezeigt?', a: 'Bei allen offenen Kampfwunden und nach invasiven Eingriffen.', src: 'Tactical Field Care 12a' },
+      { id: 'p07', lv: 1, m: 'P', ph: 'TFC', q: 'Wie behandelst du einen Verwundeten mit Verbrennungen?', a: 'Als Traumapatienten mit Verbrennungen – nicht als Verbrennungspatienten mit Verletzungen. Also erst MARCH.', src: 'Tactical Field Care 15a' },
+      { id: 'p08', lv: 1, m: 'P', ph: 'TFC', q: 'Womit deckst du Verbrennungen ab?', a: 'Mit trockenen, sterilen Verbänden. Ab 20 % verbrannter Fläche: in die Hülle aus dem Hypothermie-Set.', src: 'Tactical Field Care 15d' },
+      { id: 'p09', lv: 1, m: 'P', ph: 'TFC', q: 'Wie schätzt du die verbrannte Körperoberfläche?', a: 'Mit der Neunerregel, auf 10 % genau.', src: 'Tactical Field Care 15c' },
+      { id: 'p10', lv: 1, m: 'P', ph: 'TFC', q: 'Neunerregel: Wie viel Prozent haben die Körperteile?', a: 'Kopf 9 %, jeder Arm 9 %, Rumpf vorn 18 %, Rumpf hinten 18 %, jedes Bein 18 %, Genitalbereich 1 %.', src: null },
+      { id: 'p11', lv: 2, m: 'P', ph: 'TFC', q: 'Ab wie viel Prozent verbrannter Fläche braucht es eine Infusion?', a: 'Über 20 %, sobald ein Zugang liegt. Bis 30 % darf ein wacher, schluckfähiger Verwundeter auch trinken.', src: 'Tactical Field Care 15e' },
+      { id: 'p12', lv: 2, m: 'P', ph: 'TFC', q: 'Darfst du Maßnahmen durch verbrannte Haut durchführen?', a: 'Ja, alle TCCC-Maßnahmen dürfen auf oder durch verbrannte Haut erfolgen.', src: 'Tactical Field Care 15h' },
+      { id: 'p13', lv: 2, m: 'P', ph: 'TFC', q: 'Bekommt ein Verwundeter nur wegen Verbrennungen Antibiotika?', a: 'Nein. Antibiotika nur bei Indikation, z. B. penetrierenden Wunden.', src: 'Tactical Field Care 15g' },
+      { id: 'p14', lv: 1, m: 'P', ph: 'TFC', q: 'Knochenbruch: Was tust du?', a: 'Schienen und danach den Puls unterhalb erneut prüfen.', src: 'Tactical Field Care 16' },
+      { id: 'p15', lv: 1, m: 'P', ph: 'TFC', q: 'Warum prüfst du nach dem Schienen den Puls?', a: 'Um sicherzugehen, dass die Schiene die Durchblutung nicht abdrückt.', src: null },
+      { id: 'p16', lv: 2, m: 'P', ph: 'TFC', q: 'Darmschlingen liegen offen (Eviszeration). Was tust du?', a: 'Blutung stoppen, mit sauberer (möglichst warmer) Flüssigkeit grob spülen, mit feuchtem sterilem Verband oder wasserdichter Folie abdecken.', src: 'Tactical Field Care 13b' },
+      { id: 'p17', lv: 2, m: 'P', ph: 'TFC', q: 'Eviszeration: Darfst du den Darm zurückschieben?', a: 'Nur ein kurzer Versuch (unter 60 s), wenn kein Darminhalt austritt und die Blutung steht. Niemals mit Gewalt.', src: 'Tactical Field Care 13b' },
+      { id: 'p18', lv: 2, m: 'P', ph: 'TFC', q: 'Eviszeration lässt sich nicht zurückverlagern. Womit deckst du ab?', a: 'Wasserdichtes, nicht klebendes Material, am besten durchsichtig (z. B. Darmbeutel, Infusionsbeutel, Frischhaltefolie), mit Klebeverband oder Chest Seal fixieren.', src: 'Tactical Field Care 13b' },
+      { id: 'p19', lv: 2, m: 'P', ph: 'TFC', q: 'Eviszeration: Darf der Verwundete trinken?', a: 'Nein, nichts über den Mund.', src: 'Tactical Field Care 13b' },
+      // ---------- Ergänzt 12.12. aus der NDC-Leitlinie (Projektdatei) ----------
+      { id: 'r12', lv: 2, m: 'R', ph: 'TFC', q: 'Spannungspneu-Verdacht: Wartest du auf verschobene Luftröhre oder gestaute Halsvenen?', a: 'Nein. Diese Zeichen kommen spät oder sind im Feld kaum feststellbar (gestaute Halsvenen fehlen bei Blutverlust, Klopfschall ist im Lärm nicht beurteilbar). TCCC behandelt früh: Rumpftrauma/Explosion + Atemnot reicht.', ref: 'NDC-Leitlinie, Abschnitt 2' },
+      { id: 'r13', lv: 1, m: 'R', ph: 'TFC', q: 'Warum ist ein ventiliertes Chest Seal besser als ein unventiliertes?', a: 'Es lässt Luft aus dem Brustkorb entweichen und verhindert so einen Spannungspneu, wenn weiter Luft austritt. Ein unventiliertes kann das nicht.', ref: 'NDC-Leitlinie, Abschnitt 8' },
+      { id: 'r14', lv: 2, m: 'R', ph: 'TFC', q: 'Verwundeter mit Chest Seal wird zunehmend luftnötig, die Sättigung fällt, der Blutdruck sinkt. Woran denkst du?', a: 'An einen Spannungspneumothorax. Seal burpen oder entfernen; reicht das nicht: Nadeldekompression.', src: 'Tactical Field Care 5b' },
+      { id: 'r15', lv: 2, m: 'R', ph: 'TFC', q: 'Warum musst du nach Beginn einer Beutel-Beatmung besonders genau auf die Atmung achten?', a: 'Der Überdruck kann einen einfachen Pneumothorax schnell zum Spannungspneumothorax machen.', ref: 'NDC-Leitlinie, Abschnitt 9' },
+      { id: 'r16', lv: 1, m: 'R', ph: 'CUF', q: 'Unter Beschuss: Dein Kamerad hat einen Brustdurchschuss und ringt nach Luft. Behandelst du die Atmung?', a: 'Nein. Unter Beschuss keine Maßnahmen an Atmung oder Brustkorb. Erst in der Tactical Field Care.', src: 'Care Under Fire 7' },
+      { id: 'r17', lv: 2, m: 'R', ph: 'TFC', q: 'Auf welcher Seite wird bei Spannungspneu entlastet – und woran erkennst du sie?', a: 'Auf der verletzten Seite. Hinweis: einseitig fehlendes oder deutlich abgeschwächtes Atemgeräusch.', src: 'Tactical Field Care 5a' },
+      { id: 'c08', lv: 2, m: 'C', ph: 'TFC', q: 'Der Schock bessert sich trotz Volumentherapie nicht. Woran musst du denken?', a: 'An einen unbehandelten Spannungspneumothorax. Dafür sprechen: Brustkorbverletzung, anhaltende Atemnot, fehlendes Atemgeräusch, Sättigung unter 90 %.', src: 'Tactical Field Care 6f' },
+      // NDC-Durchführung: Stufe CMC (Sanitäter)
+      { id: 'n01', lv: 3, m: 'R', ph: 'TFC', q: 'Welche Nadel nimmst du für die Nadeldekompression?', a: 'Nadel-Katheter-Einheit 14 G oder 10 G, 3,25 Zoll (ca. 8,3 cm) lang.', src: 'Tactical Field Care 5a2' },
+      { id: 'n02', lv: 3, m: 'R', ph: 'TFC', q: 'Wo darfst du dekomprimieren?', a: '• 5. Zwischenrippenraum, vordere Axillarlinie\\n• 2. Zwischenrippenraum, Medioklavikularlinie\\nBeide Orte sind gleichwertig.', src: 'Tactical Field Care 5a2' },
+      { id: 'n03', lv: 3, m: 'R', ph: 'TFC', q: '2. Zwischenrippenraum vorn: Wo darfst du auf keinen Fall einstechen – und warum?', a: 'Nicht innerhalb (medial) der Brustwarzenlinie: Dort liegen Herz und große Gefäße.', src: 'Tactical Field Care 5a2' },
+      { id: 'n04', lv: 3, m: 'R', ph: 'TFC', q: 'In welchem Winkel und wo an der Rippe stichst du ein?', a: 'Senkrecht zur Brustwand, knapp über den Oberrand der unteren Rippe.', src: 'Tactical Field Care 5a2' },
+      { id: 'n05', lv: 3, m: 'R', ph: 'TFC', q: 'Warum stichst du über dem Oberrand der Rippe ein und nicht am Unterrand?', a: 'Am Unterrand jeder Rippe verlaufen Gefäße und Nerv. Dort droht eine Blutung.', ref: 'NDC-Leitlinie, Abschnitt 4 und 11' },
+      { id: 'n06', lv: 3, m: 'R', ph: 'TFC', q: 'Wie weit schiebst du die Nadel vor und wie lange hältst du sie?', a: 'Bis zum Ansatz (Hub) und 5–10 Sekunden halten, damit sich der Brustkorb entlasten kann.', src: 'Tactical Field Care 5a2' },
+      { id: 'n07', lv: 3, m: 'R', ph: 'TFC', q: 'Nach dem Halten: Was passiert mit Nadel und Katheter?', a: 'Nadel ziehen, Katheter liegen lassen.', src: 'Tactical Field Care 5a2' },
+      { id: 'n08', lv: 3, m: 'R', ph: 'TFC', q: 'Woran erkennst du, dass die Nadeldekompression erfolgreich war? (mind. eins)', a: '• Atemnot bessert sich\\n• hörbares Zischen (im Lärm oft nicht hörbar)\\n• Sättigung steigt auf 90 % oder mehr (kann Minuten dauern, in der Höhe ggf. nicht)\\n• Ohne Vitalzeichen: Bewusstsein oder Radialispuls kommen zurück', src: 'Tactical Field Care 5a3' },
+      { id: 'n09', lv: 3, m: 'R', ph: 'TFC', q: 'Die erste Nadeldekompression hilft nicht. Was jetzt?', a: 'Zweite Dekompression auf derselben Seite am anderen empfohlenen Ort, mit NEUER Nadel-Katheter-Einheit. Gegenseite erwägen. Weiter reevaluieren.', src: 'Tactical Field Care 5a4' },
+      { id: 'n10', lv: 3, m: 'R', ph: 'TFC', q: 'Die Dekompression hat geholfen, später kommen die Beschwerden zurück. Was tust du?', a: 'Erneute Dekompression am GLEICHEN Ort mit NEUER Nadel-Katheter-Einheit. Die alte Kanüle nicht erneut vorschieben.', src: 'Tactical Field Care 5a5' },
+      { id: 'n11', lv: 3, m: 'R', ph: 'TFC', q: 'Auch die zweite Dekompression bleibt ohne Erfolg. Wie geht es weiter?', a: 'Weiter mit C (Circulation) der TCCC-Leitlinie.', src: 'Tactical Field Care 5a6' },
+      { id: 'n12', lv: 3, m: 'R', ph: 'TFC', q: 'Was ist der häufigste Grund, warum eine Nadeldekompression nicht wirkt?', a: 'Die Nadel ist zu kurz bzw. die Brustwand zu dick (Muskulatur, Fett, Ausrüstung): Das Rippenfell wird nicht erreicht.', ref: 'NDC-Leitlinie, Abschnitt 11' },
+      { id: 'n13', lv: 3, m: 'R', ph: 'TFC', q: 'Warum musst du nach einer erfolgreichen Dekompression weiter engmaschig kontrollieren?', a: 'Der Katheter kann abknicken oder verstopfen (z. B. durch Blut oder Armbewegung seitlich). Dann kommt der Spannungspneu zurück.', ref: 'NDC-Leitlinie, Abschnitt 11' },
+      { id: 'n14', lv: 3, m: 'R', ph: 'TFC', q: 'Seitlicher Punktionsort: Was riskierst du, wenn du tiefer als den 5. Zwischenrippenraum stichst?', a: 'Verletzung von Leber, Milz oder Zwerchfell.', ref: 'NDC-Leitlinie, Abschnitt 11' },
+      { id: 'n15', lv: 3, m: 'C', ph: 'TFC', q: 'Kreislaufstillstand bei Rumpf- oder Explosionsverletzung. Was tust du, bevor du die Behandlung abbrichst?', a: 'Beide Brustkorbseiten dekomprimieren, um einen Spannungspneu auszuschließen.', src: 'Tactical Field Care 5a2, 17b' },
+      { id: 'n16', lv: 3, m: 'C', ph: 'TFC', q: 'Schock trotz Volumen, Verdacht auf Spannungspneu. Welche Möglichkeiten hast du?', a: 'Nadeldekompression wiederholen oder Fingerthorakostomie/Thoraxdrainage im 5. Zwischenrippenraum, vordere Axillarlinie – je nach Ausbildung und Berechtigung.', src: 'Tactical Field Care 6f' },
+      { id: 'n17', lv: 3, m: 'C', ph: 'TFC', q: 'Worauf achtest du nach einer Fingerthorakostomie?', a: 'Sie kann sich wieder verschließen. Dann erneut mit dem Finger durch den Schnitt eingehen. Bei Bedarf auch die Gegenseite.', src: 'Tactical Field Care 6f' },
+      { id: 'n18', lv: 3, m: 'T', ph: 'TFC', q: 'Typische Fehler bei der Nadeldekompression? (nenne mindestens drei)', a: '• Einstich innerhalb der Brustwarzenlinie\\n• Einstich am Unterrand der Rippe\\n• Chest Seal vorher nicht gebürpt\\n• Auf späte Zeichen gewartet\\n• Alte Kanüle wiederverwendet\\n• Keine beidseitige Entlastung beim Kreislaufstillstand\\n• Dekompression unter Beschuss', ref: 'NDC-Leitlinie, Abschnitt 12' },
+      // Vergleich mit ziviler S3-Leitlinie: Stufe CPP
+      { id: 'n19', lv: 4, m: 'R', ph: 'ALL', q: 'Erste Nadeldekompression erfolglos: Was empfiehlt TCCC – und was die zivile S3-Leitlinie Polytrauma?', a: 'TCCC: zweite Nadel am anderen Ort.\\nS3 Polytrauma: keine zweite Nadel, sondern sofort Thorakostomie, danach Thoraxdrainage.', ref: 'NDC-Leitlinie, Abschnitt 10 (S3 Polytrauma 2022)' },
+      { id: 'n20', lv: 4, m: 'R', ph: 'ALL', q: 'Welche Nadellänge fordert die zivile S3-Leitlinie Polytrauma?', a: 'Mindestens 5 cm. Längere Nadeln (ca. 8 cm) erreichen das Rippenfell häufiger, bergen aber mehr Verletzungsrisiko. TCCC: 3,25 Zoll (ca. 8,3 cm).', ref: 'NDC-Leitlinie, Abschnitt 10 (S3 Polytrauma 2022)' }
+    ];
+    return this._cards.concat(this.state.own || []);
+  }
+  // ---------- Zeit ----------
+  now() { return Date.now() + (this.state.off || 0) * 86400000; }
+  sod(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
+  dayKey(t) { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  daysToExam(t, exam) {
+    const e = exam === undefined ? this.state.exam : exam;
+    if (!e) return null;
+    const p = e.split('-').map(Number);
+    if (p.length !== 3 || !p[0]) return null;
+    const ex = new Date(p[0], p[1] - 1, p[2]).getTime();
+    return Math.round((ex - this.sod(t)) / 86400000);
+  }
+  save(patch) {
+    const n = { ...this.state, ...patch };
+    try { window.localStorage.setItem('tccc-lernkarten-v1', JSON.stringify({ db: n.db, exam: n.exam, off: n.off, newLog: n.newLog, own: n.own })); } catch (e) { /* Vorschau ohne Speicher */ }
+    this.setState(patch);
+  }
+  // ---------- Algorithmus (wie Anki/SM-2, plus Prüfungsdatum) ----------
+  // Prüfung: Kein Abstand darf über die Prüfung hinausreichen. Abstand höchstens die Hälfte
+  // der Resttage (schwache Karten: ein Drittel). So rücken die Wiederholungen zur Prüfung hin
+  // immer enger zusammen und jede Karte kommt in den letzten Tagen noch einmal dran.
+  cap(ivl, c, t) {
+    const D = this.daysToExam(t);
+    if (D === null || D <= 0) return ivl;
+    const weak = c.ease < 2.1 || c.lapses >= 2;
+    return Math.max(1, Math.min(ivl, weak ? Math.floor(D / 3) : Math.round(D / 2)));
+  }
+  grad(c, ivl, t) {
+    c.s = 'review'; c.step = 0;
+    c.raw = Math.max(1, Math.round(ivl));
+    c.ivl = this.cap(c.raw, c, t);
+    c.due = this.sod(t) + c.ivl * 86400000;
+    return c;
+  }
+  rate(old, r, t) {
+    const MIN = 60000, LS = [1, 10];
+    const c = { ...(old || { s: 'new', step: 0, ivl: 0, ease: 2.5, reps: 0, lapses: 0 }) };
+    c.reps += 1; c.last = t;
+    if (c.s === 'new' || c.s === 'learn') {
+      if (c.s === 'new') { c.s = 'learn'; c.step = 0; }
+      if (r === 1) { c.step = 0; c.due = t + LS[0] * MIN; return c; }
+      if (r === 2) { c.due = t + (c.step === 0 ? 6 : LS[c.step]) * MIN; return c; }
+      if (r === 3) { c.step += 1; if (c.step >= LS.length) return this.grad(c, 1, t); c.due = t + LS[c.step] * MIN; return c; }
+      return this.grad(c, 4, t);
+    }
+    if (c.s === 'relearn') {
+      if (r <= 2) { c.due = t + 10 * MIN; return c; }
+      return this.grad(c, r === 4 ? c.ivl + 1 : c.ivl, t);
+    }
+    c.ok = r === 1 ? 0 : (c.ok || 0) + (r >= 3 ? 1 : 0);
+    if (r === 1) { c.lapses += 1; c.ease = Math.max(1.3, c.ease - 0.2); c.ivl = Math.max(1, Math.round(c.ivl * 0.2)); c.s = 'relearn'; c.due = t + 10 * MIN; return c; }
+    let n = r === 2 ? c.ivl * 1.2 : (r === 3 ? c.ivl * c.ease : c.ivl * c.ease * 1.3);
+    n = Math.max(c.ivl + 1, n);
+    if (r === 2) c.ease = Math.max(1.3, c.ease - 0.15);
+    if (r === 4) c.ease += 0.15;
+    return this.grad(c, n, t);
+  }
+  label(c, t) {
+    if (c.s === 'review') { const d = c.ivl; return d >= 60 ? Math.round(d / 30) + ' Mon.' : d + (d === 1 ? ' Tag' : ' Tage'); }
+    const m = Math.max(1, Math.round((c.due - t) / 60000));
+    return m <= 1 ? '< 1 Min.' : m + ' Min.';
+  }
+  // ---------- Stapel ----------
+  deck(level, filter) { const CARDS = this.cards(); return CARDS.filter((k) => k.lv <= level && (filter === 'Alle' || (filter === 'own' ? !!k.own : k.m === filter))); }
+  newLimit(t, level) {
+    const all = this.deck(level, 'Alle');
+    const doneToday = this.state.newLog[this.dayKey(t)] || 0;
+    const left = all.filter((k) => !this.state.db[k.id]).length;
+    const D = this.daysToExam(t);
+    let lim = 15;
+    if (D !== null && D > 0) lim = Math.max(5, Math.ceil((left + doneToday) / Math.max(1, D - 2)));
+    if (D !== null && D <= 0 && D > -1) lim = left + doneToday;
+    return { lim, today: Math.max(0, lim - doneToday), left, doneToday };
+  }
+  buildQueue(level, filter) {
+    const t = this.now(), eod = this.sod(t) + 86400000, db = this.state.db;
+    const d = this.deck(level, filter);
+    const learn = d.filter((k) => db[k.id] && db[k.id].s !== 'review' && db[k.id].s !== 'new').sort((a, b) => db[a.id].due - db[b.id].due);
+    const rev = d.filter((k) => db[k.id] && db[k.id].s === 'review' && db[k.id].due < eod).sort((a, b) => db[a.id].due - db[b.id].due);
+    const nw = d.filter((k) => !db[k.id]).sort((a, b) => a.lv - b.lv).slice(0, this.newLimit(t, level).today);
+    const mix = []; let i = 0, j = 0;
+    while (i < rev.length || j < nw.length) { if (i < rev.length) mix.push(rev[i++]); if (i < rev.length) mix.push(rev[i++]); if (j < nw.length) mix.push(nw[j++]); }
+    return learn.concat(mix).map((k) => k.id);
+  }
+  renderVals() {
+    const CARDS = this.cards();
+    const s = this.state, t = this.now(), db = s.db;
+    const level = Math.max(1, Math.min(4, Number(this.props.level) || 2));
+    const view = s.view || this.props.startView || 'home';
+    const CAT = { M: 'Massive Blutung', A: 'Atemwege', R: 'Atmung', C: 'Kreislauf', H: 'Hypothermie / Kopf', P: 'PAWS', T: 'Taktik & Ablauf' };
+    const PH = { CUF: ['CARE UNDER FIRE', '#9A4A2A'], TFC: ['TACTICAL FIELD CARE', '#4E7A2E'], TEC: ['TACEVAC', '#3F5F7A'], ALL: ['GRUNDLAGEN', '#5E6257'] };
+    const LVC = ['ASM', 'CLS', 'CMC', 'CPP'];
+    const all = this.deck(level, 'Alle');
+    const eod = this.sod(t) + 86400000;
+    const isSure = (k) => db[k.id] && db[k.id].s === 'review' && ((db[k.id].raw || db[k.id].ivl) >= 3 || (db[k.id].ok || 0) >= 2);
+    const isLearn = (k) => db[k.id] && !isSure(k);
+    const D = this.daysToExam(t);
+    const nl = this.newLimit(t, level);
+    const deckF = this.deck(level, s.filter);
+    const dueRev = deckF.filter((k) => db[k.id] && (db[k.id].s !== 'review' || db[k.id].due < eod)).length;
+    const newToday = Math.min(nl.today, deckF.filter((k) => !db[k.id]).length);
+    const startCount = dueRev + newToday;
+    const sure = all.filter(isSure).length, learning = all.filter(isLearn).length, fresh = all.length - sure - learning;
+    const pct = (n) => (all.length ? Math.round((n / all.length) * 100) : 0);
+
+    // Prüfungsplan in Worten
+    let planTitle = 'Kein Prüfungsdatum', planText = 'Ohne Datum lernst du wie bei Anki: 15 neue Karten pro Tag, Wiederholungen werden immer seltener, je besser du sie kannst.', planTone = 'neutral';
+    if (D !== null) {
+      const dt = new Date(s.exam.split('-').map(Number)[0], s.exam.split('-').map(Number)[1] - 1, s.exam.split('-').map(Number)[2]);
+      const dstr = dt.toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric' });
+      if (D < 0) { planTitle = 'Prüfung war am ' + dstr; planText = 'Ab jetzt läuft das normale Wiederholen weiter, damit du das Wissen bis zum nächsten Lehrgang behältst.'; }
+      else if (D === 0) { planTitle = 'Heute ist Prüfung'; planText = 'Letzte kurze Runde: alle fälligen Karten noch einmal. Viel Erfolg!'; planTone = 'warn'; }
+      else {
+        planTitle = 'Prüfung ' + dstr + ' · noch ' + D + (D === 1 ? ' Tag' : ' Tage');
+        if (nl.left === 0) planText = 'Alle Karten sind eingeführt. Bis zur Prüfung kommen die Wiederholungen immer dichter, die letzte Runde am Tag davor.';
+        else if (D <= 2) { planText = 'Knapp! Heute alle ' + nl.left + ' restlichen neuen Karten lernen, damit bis zur Prüfung noch eine Wiederholung drin ist.'; planTone = 'warn'; }
+        else planText = 'Plan: ' + nl.lim + ' neue Karten pro Tag, alle neuen Karten bis 2 Tage vor der Prüfung. Wiederholungen rücken zur Prüfung hin enger zusammen, schwierige Karten öfter.';
+      }
+    }
+    const planStyle = 'display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: ' + (planTone === 'warn' ? '#F5E1D6' : '#EEF0E2') + '; color: ' + (planTone === 'warn' ? '#7A2E14' : '#2F3A1E');
+
+    const counts = {};
+    all.forEach((k) => { counts[k.m] = (counts[k.m] || 0) + 1; });
+    const chips = ['Alle', 'M', 'A', 'R', 'C', 'H', 'P', 'T'].concat(s.own.length ? ['own'] : []).map((f) => {
+      const on = s.filter === f;
+      return { label: f === 'T' ? 'Taktik' : (f === 'own' ? 'Eigene' : f), aria: f === 'Alle' ? 'Alle Kategorien' : (f === 'own' ? 'Eigene Karten' : CAT[f]), pick: () => this.setState({ filter: f }),
+        style: 'min-width: 44px; height: 40px; padding: 0 10px; border-radius: 18px; font-size: 14px; font-weight: 600; border: 1px solid ' + (on ? '#4B5E2A' : '#D2CFC5') + '; background: ' + (on ? '#4B5E2A' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#1E211B') };
+    });
+    const cats = ['M', 'A', 'R', 'C', 'H', 'P', 'T'].filter((m) => counts[m]).map((m) => {
+      const ks = all.filter((k) => k.m === m), sv = ks.filter(isSure).length, lv = ks.filter(isLearn).length;
+      const due = ks.filter((k) => db[k.id] && (db[k.id].s !== 'review' || db[k.id].due < eod)).length;
+      return { letter: m === 'T' ? 'T' : m, label: CAT[m], sub: sv + ' von ' + ks.length + ' sicher' + (due ? ' · ' + due + ' fällig' : ''),
+        sureW: 'width: ' + Math.round((sv / ks.length) * 100) + '%; background: #4E7A2E', learnW: 'width: ' + Math.round((lv / ks.length) * 100) + '%; background: #C9A45C',
+        pick: () => this.setState({ filter: m }) };
+    });
+
+    // ---------- Lernen ----------
+    let queue = s.queue, sess0 = s.sess;
+    if (view === 'study' && !queue.length && !s.view) { queue = this.buildQueue(level, s.filter); sess0 = { n: 0, again: 0, good: 0, total: queue.length }; }
+    const curId = queue[0];
+    const k = CARDS.find((x) => x.id === curId) || CARDS[0];
+    const cs = db[k.id];
+    const state = !cs ? 'NEU' : (cs.s === 'review' ? 'WIEDERHOLUNG' : 'LERNEN');
+    const grades = [[1, 'Nochmal', '#9A4A2A', '#FFFFFF', '#9A4A2A'], [2, 'Schwer', '#5E6257', '#FFFFFF', '#1E211B'], [3, 'Gut', '#FFFFFF', '#4B5E2A', '#4B5E2A'], [4, 'Leicht', '#FFFFFF', '#3F6E4A', '#3F6E4A']].map(([r, name, fg, bg, bd]) => {
+      const n = this.rate(cs, r, t);
+      return { name, when: this.label(n, t), style: 'display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 60px; border-radius: 8px; border: 2px solid ' + bd + '; background: ' + bg + '; color: ' + fg,
+        pick: () => {
+          const nt = this.now(), nc = this.rate(db[k.id], r, nt);
+          const ndb = { ...this.state.db, [k.id]: nc };
+          const q = (this.state.queue.length ? this.state.queue : queue).slice(1);
+          if (nc.s !== 'review' && nc.due - nt < 20 * 60000) q.splice(Math.min(q.length, 3), 0, k.id);
+          const newLog = { ...this.state.newLog };
+          if (!db[k.id]) newLog[this.dayKey(nt)] = (newLog[this.dayKey(nt)] || 0) + 1;
+          const ss = this.state.queue.length ? this.state.sess : sess0;
+          const sess = { n: ss.n + 1, again: ss.again + (r === 1 ? 1 : 0), good: ss.good + (r >= 3 ? 1 : 0), total: ss.total };
+          this.save({ db: ndb, newLog, queue: q, flipped: false, sess, view: q.length ? 'study' : 'done' });
+        } };
+    });
+    const phase = PH[k.ph] || PH.ALL;
+    const sessLeft = queue.length;
+    const sessDone = sess0.n;
+    const barW = 'width: ' + (sessDone + sessLeft ? Math.round((sessDone / (sessDone + sessLeft)) * 100) : 0) + '%; height: 100%; background: #4B5E2A; border-radius: 3px';
+
+    // Morgen fällig
+    const tomorrow = all.filter((x) => db[x.id] && db[x.id].due >= eod && db[x.id].due < eod + 86400000).length;
+    const start = () => {
+      const q = this.buildQueue(level, s.filter);
+      if (!q.length) return;
+      this.setState({ view: 'study', queue: q, flipped: false, sess: { n: 0, again: 0, good: 0, total: q.length } });
+    };
+    const curK = k, curPh = phase, curS = state, curGrades = grades;
+    // ---------- Eigene Karten ----------
+    const dr = s.draft || { id: null, q: '', a: '', m: 'M', ph: 'TFC', back: 'home' };
+    const setD = (key) => (e) => this.setState({ draft: { ...dr, [key]: e && e.target ? e.target.value : '' } });
+    const ownList = s.own.slice().reverse().map((o) => {
+      const st = db[o.id];
+      return { q: o.q, sub: (o.m === 'T' ? 'Taktik' : o.m) + ' · ' + ({ CUF: 'Care Under Fire', TFC: 'Tactical Field Care', TEC: 'TACEVAC', ALL: 'Grundlagen' }[o.ph] || 'Grundlagen') + ' · ' + (!st ? 'neu' : (st.s === 'review' ? 'nächste Wiederholung in ' + Math.max(0, Math.round((st.due - this.sod(t)) / 86400000)) + ' T.' : 'im Lernen')),
+        edit: () => this.setState({ draft: { id: o.id, q: o.q, a: o.a, m: o.m, ph: o.ph, back: 'mine' }, view: 'edit' }) };
+    });
+    const canSave = dr.q.trim().length > 0 && dr.a.trim().length > 0;
+    const saveDraft = () => {
+      if (!canSave) return;
+      const own = this.state.own.slice();
+      const card = { id: dr.id || ('u' + Date.now().toString(36)), lv: 1, m: dr.m, ph: dr.ph, q: dr.q.trim(), a: dr.a.trim(), src: null, own: true };
+      const i = own.findIndex((o) => o.id === card.id);
+      if (i >= 0) own[i] = card; else own.push(card);
+      this.save({ own, draft: null, view: dr.back === 'study' ? 'study' : 'mine' });
+    };
+    const delDraft = () => {
+      const own = this.state.own.filter((o) => o.id !== dr.id);
+      const ndb = { ...this.state.db }; delete ndb[dr.id];
+      const q = this.state.queue.filter((x) => x !== dr.id);
+      this.save({ own, db: ndb, queue: q, draft: null, filter: own.length || this.state.filter !== 'own' ? this.state.filter : 'Alle', view: dr.back === 'study' && q.length ? 'study' : 'mine' });
+    };
+    const optStyle = (on) => 'min-height: 40px; padding: 0 10px; border-radius: 8px; font-size: 14px; font-weight: 600; border: 1px solid ' + (on ? '#4B5E2A' : '#D2CFC5') + '; background: ' + (on ? '#4B5E2A' : '#FFFFFF') + '; color: ' + (on ? '#FFFFFF' : '#1E211B');
+    const catOpts = ['M', 'A', 'R', 'C', 'H', 'P', 'T'].map((m) => ({ label: m === 'T' ? 'Taktik' : m, aria: CAT[m], pick: () => this.setState({ draft: { ...dr, m } }), style: optStyle(dr.m === m) }));
+    const phOpts = [['CUF', 'Care Under Fire'], ['TFC', 'Tactical Field Care'], ['TEC', 'TACEVAC'], ['ALL', 'Grundlagen']].map(([id, label]) => ({ label, pick: () => this.setState({ draft: { ...dr, ph: id } }), style: optStyle(dr.ph === id) }));
+
+    return {
+      isMine: view === 'mine', isEdit: view === 'edit',
+      ownCount: s.own.length, ownNote: s.own.length ? s.own.length + (s.own.length === 1 ? ' eigene Karte' : ' eigene Karten') + ' · lernen mit, wie alle anderen' : 'Eigene Fragen aus dem Unterricht festhalten und mitlernen.',
+      newCard: () => this.setState({ draft: { id: null, q: '', a: '', m: 'M', ph: 'TFC', back: view === 'mine' ? 'mine' : 'home' }, view: 'edit' }),
+      goMine: () => this.setState({ view: 'mine' }), ownList, hasOwn: s.own.length > 0, noOwn: s.own.length === 0,
+      draft: dr, setQ: setD('q'), setA: setD('a'), catOpts, phOpts, editTitle: dr.id ? 'Karte bearbeiten' : 'Neue Karte',
+      canSave, saveDraft, isOld: !!dr.id, delDraft,
+      saveStyle: 'height: 52px; border-radius: 8px; border: none; font-size: 17px; font-weight: 600; background: ' + (canSave ? '#4B5E2A' : '#B9B39E') + '; color: #FFFFFF',
+      cancelDraft: () => this.setState({ draft: null, view: dr.back || 'home' }),
+      isHome: view === 'home', isStudy: view === 'study' && queue.length > 0, isDone: view === 'done' || (view === 'study' && !queue.length),
+      levelCode: LVC[level - 1], total: all.length, levelNote: 'Stufe ' + LVC[level - 1] + ': ' + all.length + ' Karten' + (level > 1 ? ' (bis ' + LVC[level - 1] + ')' : '') + (level > 2 ? ' · weitere folgen' : '') ,
+      exam: s.exam, setExam: (e) => this.save({ exam: e && e.target ? e.target.value : '' }), clearExam: () => this.save({ exam: '' }), hasExam: !!s.exam,
+      planTitle, planText, planStyle,
+      dueN: dueRev, newN: newToday, sureN: sure, sureLabel: 'von ' + all.length,
+      sureW: 'width: ' + pct(sure) + '%; background: #4E7A2E', learnW: 'width: ' + pct(learning) + '%; background: #C9A45C', freshW: 'width: ' + pct(fresh) + '%; background: #E2E0D8',
+      legend: sure + ' sicher · ' + learning + ' im Lernen · ' + fresh + ' neu',
+      chips, cats, start, canStart: startCount > 0, noStart: startCount === 0,
+      startLabel: 'Lernen starten · ' + startCount + (startCount === 1 ? ' Karte' : ' Karten'),
+      filterNote: s.filter === 'Alle' ? 'Alle Kategorien' : (s.filter === 'own' ? 'Eigene Karten' : CAT[s.filter]),
+      toggleInfo: () => this.setState({ info: !s.info }), info: s.info,
+      plusDay: () => this.save({ off: (s.off || 0) + 1, view: 'home', queue: [] }),
+      resetAll: () => this.save({ db: {}, newLog: {}, off: 0, view: 'home', queue: [] }),
+      testNote: s.off ? 'Testzeit: +' + s.off + (s.off === 1 ? ' Tag' : ' Tage') + ' vorgespult' : 'Zum Ausprobieren im Entwurf',
+      // Lernansicht
+      card: { q: curK.q, a: curK.a, lv: curK.own ? 'EIGENE' : 'ab ' + LVC[curK.lv - 1], cat: (curK.m === 'T' ? 'Taktik' : curK.m) + ' · ' + CAT[curK.m], phase: curPh[0], phaseStyle: 'font-size: 12px; letter-spacing: 1.2px; font-weight: 700; color: ' + curPh[1], state: curS,
+        src: curK.own ? 'Eigene Karte' : (curK.ref ? 'Quelle: ' + curK.ref : curK.src ? 'Quelle: TCCC Guidelines 01 May 2026 · ' + curK.src : 'Ergänzung aus der Praxis, nicht direkt aus der Leitlinie: wird fachlich geprüft.'),
+        srcStyle: 'font-size: 12px; line-height: 1.35; color: ' + (curK.src || curK.ref || curK.own ? '#5E6257' : '#8A4A1C'), own: !!curK.own },
+      editCur: () => this.setState({ draft: { id: curK.id, q: curK.q, a: curK.a, m: curK.m, ph: curK.ph, back: 'study' }, view: 'edit' }),
+      flipped: s.flipped, notFlipped: !s.flipped, flip: () => this.setState({ flipped: true }),
+      grades: curGrades, sessLeft: 'noch ' + sessLeft, sessPos: 'Karte ' + (sessDone + 1), barW,
+      quit: () => this.setState({ view: 'home', queue: [], flipped: false }),
+      // Fertig
+      doneTitle: s.sess.n ? 'Geschafft für heute' : 'Heute nichts fällig',
+      doneText: s.sess.n ? s.sess.n + ' Antworten, davon ' + s.sess.good + ' mit Gut oder Leicht.' : 'Alle Karten sind gelernt oder erst später wieder dran.',
+      tomorrowText: 'Morgen fällig: ' + tomorrow + (tomorrow === 1 ? ' Karte' : ' Karten') + (nl.left ? ' + neue Karten' : ''),
+      goHome: () => this.setState({ view: 'home', queue: [] })
+    };
+  }
+}
+</script>
+</body>
+</html>
