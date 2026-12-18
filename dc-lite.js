@@ -55,11 +55,17 @@
     'autocomplete': 'autoComplete', 'inputmode': 'inputMode', 'autofocus': 'autoFocus', 'colspan': 'colSpan', 'rowspan': 'rowSpan',
     'viewbox': 'viewBox', 'xlink:href': 'xlinkHref', 'xml:space': 'xmlSpace', 'enterkeyhint': 'enterKeyHint', 'spellcheck': 'spellCheck',
     'crossorigin': 'crossOrigin', 'srcset': 'srcSet', 'datetime': 'dateTime', 'accept-charset': 'acceptCharset', 'http-equiv': 'httpEquiv' };
+  // Der HTML-Parser macht Attributnamen klein: mehrteilige React-Ereignisnamen hier zurückübersetzen
+  var EVENTS = {};
+  ['PointerDown', 'PointerMove', 'PointerUp', 'PointerCancel', 'PointerEnter', 'PointerLeave', 'MouseDown', 'MouseUp', 'MouseMove',
+   'MouseEnter', 'MouseLeave', 'TouchStart', 'TouchMove', 'TouchEnd', 'TouchCancel', 'KeyDown', 'KeyUp', 'KeyPress', 'DoubleClick',
+   'ContextMenu', 'AnimationEnd', 'TransitionEnd', 'DragStart', 'DragEnd', 'DragOver'].forEach(function (e) { EVENTS['on' + e.toLowerCase()] = 'on' + e; });
+  EVENTS.ondblclick = 'onDoubleClick';
   var BOOL = { disabled: 1, checked: 1, readOnly: 1, hidden: 1, required: 1, multiple: 1, selected: 1, autoFocus: 1, open: 1 };
 
   function propName(n) {
     if (ATTR_MAP[n]) return ATTR_MAP[n];
-    if (/^on[a-z]/i.test(n)) return 'on' + n.charAt(2).toUpperCase() + n.slice(3);
+    if (/^on[a-z]/i.test(n)) return EVENTS[n] || ('on' + n.charAt(2).toUpperCase() + n.slice(3));
     if (n.indexOf('data-') === 0 || n.indexOf('aria-') === 0) return n;
     if (n.indexOf('-') > 0) return n.replace(/-([a-z])/g, function (_, c) { return c.toUpperCase(); });
     return n;
