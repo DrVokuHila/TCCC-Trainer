@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Feedback</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<div style="display: flex; flex-direction: column; gap: 20px; font-family: IBM Plex Sans, system-ui, sans-serif; color: #1E211B">
+<div style="display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 500; line-height: 1.15">Feedback</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #5E6257">Kurz ausfüllen und über WhatsApp, Signal oder Mail an Hauke schicken. Jedes Feld ist freiwillig.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 500">Worum geht es?</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{areas}}" as="a" hint-placeholder-count="4">
+<button onClick="{{a.pick}}" aria-pressed="{{a.on}}" style="{{a.style}}">{{a.label}}</button>
+</sc-for>
+</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 500">Gesamteindruck</span>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{stars}}" as="s" hint-placeholder-count="5">
+<button onClick="{{s.pick}}" aria-label="{{s.aria}}" aria-pressed="{{s.on}}" style="{{s.style}}">{{s.n}}</button>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #5E6257">1 = schlecht, 5 = sehr gut</span>
+</div>
+
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="3">
+<label style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 500">{{f.label}}</span>
+<textarea id="{{f.id}}" rows="3" value="{{f.value}}" onChange="{{f.set}}" placeholder="{{f.ph}}" style="box-sizing: border-box; width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #A9ABA2; background: #FFFFFF; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 16px; line-height: 1.4; resize: vertical"></textarea>
+</label>
+</sc-for>
+
+<label style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 14px; font-weight: 500">Name oder Kürzel (freiwillig)</span>
+<input id="fb-name" value="{{name}}" onChange="{{setName}}" placeholder="z. B. OGefr Muster" style="box-sizing: border-box; width: 100%; height: 44px; padding: 0 12px; border-radius: 8px; border: 1px solid #A9ABA2; background: #FFFFFF; color: #1E211B; font-family: IBM Plex Sans, system-ui, sans-serif; font-size: 16px">
+</label>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<button onClick="{{send}}" class="prim" style="height: 48px; border-radius: 10px; border: none; background: #4B5E2A; color: #FFFFFF; font-size: 15px; font-weight: 500">Feedback senden</button>
+<button onClick="{{copy}}" style="height: 44px; border-radius: 10px; border: 1px solid #D2CFC5; background: transparent; color: #1E211B; font-size: 15px; font-weight: 500">Text kopieren</button>
+<sc-if value="{{note}}" hint-placeholder-val="{{ false }}">
+<p role="status" style="margin: 0; padding: 12px; border-radius: 8px; background: #E9EEDD; font-size: 14px; line-height: 1.45">{{note}}</p>
+</sc-if>
+<sc-if value="{{showText}}" hint-placeholder-val="{{ false }}">
+<pre style="margin: 0; padding: 12px; border-radius: 8px; border: 1px solid #D2CFC5; background: #FFFFFF; font-family: IBM Plex Mono, monospace; font-size: 12px; line-height: 1.5; white-space: pre-wrap; user-select: text; -webkit-user-select: text">{{text}}</pre>
+</sc-if>
+<p style="margin: 0; font-size: 12px; line-height: 1.45; color: #5E6257">Mitgeschickt werden nur deine Angaben, Datum, Gerätetyp und Bildschirmgröße. Die App selbst speichert nichts auf einem Server.</p>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    let d = {};
+    try { d = JSON.parse(window.localStorage.getItem('tccc-feedback-entwurf') || '{}') || {}; } catch (e) { d = {}; }
+    this.state = { area: d.area || '', rating: d.rating || 0, good: d.good || '', bad: d.bad || '', med: d.med || '', name: d.name || '', note: '', showText: false };
+  }
+  save(patch) {
+    this.setState(patch, () => {
+      const s = this.state;
+      try { window.localStorage.setItem('tccc-feedback-entwurf', JSON.stringify({ area: s.area, rating: s.rating, good: s.good, bad: s.bad, med: s.med, name: s.name })); } catch (e) {}
+    });
+  }
+  device() {
+    const ua = navigator.userAgent;
+    const os = /iPhone|iPad/.test(ua) ? 'iOS' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'anderes';
+    const br = /CriOS|Chrome/.test(ua) ? 'Chrome' : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Safari/.test(ua) ? 'Safari' : 'anderer Browser';
+    const inst = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone ? ', als App installiert' : '';
+    return os + ', ' + br + inst + ', Bildschirm ' + window.innerWidth + '×' + window.innerHeight;
+  }
+  text() {
+    const s = this.state, d = new Date();
+    const day = String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear();
+    const L = ['TCCC Trainer – Feedback (Testversion)', 'Datum: ' + day];
+    if (s.name.trim()) L.push('Von: ' + s.name.trim());
+    L.push('Bereich: ' + (s.area || 'nicht angegeben'));
+    L.push('Gesamteindruck: ' + (s.rating ? s.rating + ' von 5' : 'nicht angegeben'));
+    if (s.good.trim()) L.push('', 'Gut:', s.good.trim());
+    if (s.bad.trim()) L.push('', 'Schlecht oder fehlerhaft:', s.bad.trim());
+    if (s.med.trim()) L.push('', 'Fachlich falsch oder unklar:', s.med.trim());
+    L.push('', 'Gerät: ' + this.device());
+    return L.join('\n');
+  }
+  renderVals() {
+    const s = this.state;
+    const chip = (on) => 'min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 15px; font-weight: 500; ' + (on ? 'border: 1px solid #4B5E2A; background: #4B5E2A; color: #FFFFFF' : 'border: 1px solid #D2CFC5; background: #FFFFFF; color: #1E211B');
+    const areas = ['Nadeldekompression', 'Lernkarten', '9-Liner', 'Allgemein'].map((label) => ({ label, on: s.area === label, style: chip(s.area === label), pick: () => this.save({ area: s.area === label ? '' : label, note: '' }) }));
+    const stars = [1, 2, 3, 4, 5].map((n) => ({ n, on: s.rating === n, aria: n + ' von 5', style: chip(s.rating === n), pick: () => this.save({ rating: s.rating === n ? 0 : n, note: '' }) }));
+    const fields = [
+      { id: 'fb-good', key: 'good', label: 'Was war gut?', ph: 'z. B. Die Lupe hilft beim Zielen' },
+      { id: 'fb-bad', key: 'bad', label: 'Was war schlecht oder hat nicht funktioniert?', ph: 'z. B. Knopf reagiert nicht, Text unklar' },
+      { id: 'fb-med', key: 'med', label: 'Was ist fachlich falsch oder unklar?', ph: 'z. B. Karte 12: Antwort passt nicht zur Leitlinie' }
+    ].map((f) => Object.assign(f, { value: s[f.key], set: (e) => this.save({ [f.key]: e.target.value, note: '' }) }));
+    const done = (note) => this.setState({ note, showText: false });
+    const copy = () => {
+      const t = this.text();
+      const fail = () => this.setState({ note: 'Kopieren ging hier nicht. Markiere den Text unten und kopiere ihn von Hand.', showText: true });
+      try { navigator.clipboard.writeText(t).then(() => done('Text kopiert. Füge ihn jetzt in WhatsApp, Signal oder eine Mail an Hauke ein.'), fail); } catch (e) { fail(); }
+    };
+    const send = () => {
+      const t = this.text();
+      if (navigator.share) {
+        navigator.share({ title: 'TCCC Trainer – Feedback', text: t }).then(() => done('Danke. Wenn du es an Hauke geschickt hast, ist alles erledigt.'), (e) => { if (!e || e.name !== 'AbortError') copy(); });
+      } else copy();
+    };
+    return { areas, stars, fields, name: s.name, setName: (e) => this.save({ name: e.target.value, note: '' }), send, copy, note: s.note, showText: s.showText, text: s.showText ? this.text() : '' };
+  }
+}
+</script>
+</body>
+</html>

@@ -1474,6 +1474,10 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </sc-if>
 
+<sc-if value="{{isFeedback}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Feedback" hint-size="100%,900px"></dc-import>
+</sc-if>
+
 <sc-if value="{{isNine}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 16px">
 
@@ -2432,7 +2436,7 @@ class Component extends DCLogic {
       index: 'M4 6h16M4 12h16M4 18h10', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5',
       home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z', exam: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4', progress: 'M4 20V10M10 20V4M16 20v-7M22 20H2'
     };
-    const homeTiles = [['ndc', 'Nadeldekompression (NDC)', 'Steckbrief und Übung am 3D-Brustkorb', 'M12 3v18M7 8h10M8 13h8'], ['cards', 'Lernkarten', 'Wie Anki, mit Prüfungsdatum', 'M4 6h12v12H4zM8 3h12v12'], ['nine', '9-Liner MEDEVAC', 'Verwundetentransport anfordern, 4 Lagen', 'M3 9h13M16 9l3-3M5 9v4h9l2-4M8 13l-2 4M12 13l2 4M10 5v4M1 5h18'], ['sources', 'Quellen', 'Leitlinien und Material']].map(([id, title, sub, ic], i) => ({
+    const homeTiles = [['ndc', 'Nadeldekompression (NDC)', 'Steckbrief und Übung am 3D-Brustkorb', 'M12 3v18M7 8h10M8 13h8'], ['cards', 'Lernkarten', 'Wie Anki, mit Prüfungsdatum', 'M4 6h12v12H4zM8 3h12v12'], ['nine', '9-Liner MEDEVAC', 'Verwundetentransport anfordern, 4 Lagen', 'M3 9h13M16 9l3-3M5 9v4h9l2-4M8 13l-2 4M12 13l2 4M10 5v4M1 5h18'], ['sources', 'Quellen', 'Leitlinien und Material'], ['feedback', 'Feedback geben', 'Lob, Fehler, fachliche Hinweise an Hauke', 'M4 5h16v11H9l-5 4z']].map(([id, title, sub, ic], i) => ({
       title, sub, icon: ic || I[id], pick: id === 'ndc' ? openSkill('ndc') : id === 'nine' ? go('nine', { nl: { view: 'menu' } }) : go(id),
       style: 'min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; background: transparent; color: #1E211B; border: none; ' + (i > 0 ? 'border-top: 1px solid #E9E7E0' : ''),
       subStyle: 'font-size: 13px; color: ' + (i === 0 ? '#E8EDDD' : '#5E6257')
@@ -4179,7 +4183,7 @@ class Component extends DCLogic {
       'Kommen.'].map((t) => ({ t })) : [];
     const nMist = nCase ? nCase.cas.filter((x) => x.pre === 'A' || x.pre === 'B').map((x) => ({ who: x.who, t: x.find })) : [];
     const NV = {
-      isNine: screen === 'nine', goNine: go('nine', { nl: { view: 'menu' } }),
+      isNine: screen === 'nine', isFeedback: screen === 'feedback', goNine: go('nine', { nl: { view: 'menu' } }),
       nMenu: nlS.view === 'menu', nLearn: nlS.view === 'learn', nBrief: nlS.view === 'brief', nForm: nlS.view === 'line', nRadio: nlS.view === 'radio', nEval: nlS.view === 'eval',
       nModes: [['help', 'Mit Hilfe'], ['solo', 'Ohne Hilfe']].map(([id, label]) => ({ label, pick: () => this.setState({ nlMode: id }), style: pill2((s.nlMode || 'help') === id) })),
       nModeText: nHelp ? 'Mit Hilfe: Nach jeder Zeile siehst du sofort, ob sie stimmt, mit Erklärung.' : 'Ohne Hilfe: Wie im Einsatz. Die Auswertung kommt erst, wenn der Funkspruch raus ist.',
@@ -4240,7 +4244,7 @@ class Component extends DCLogic {
     };
     const page = PAGES[screen] || PAGES.sources;
     page.groups.forEach((g) => g.items.forEach((it) => { if (!it.pick) it.pick = () => {}; it.tagStyle = it.tag ? '' : 'display: none'; }));
-    const BACK = { train: ['skill', 'Anwendung'], area: ['home', 'Start'], skills: ['home', 'Start'], skill: ['home', 'Start'], cards: ['home', 'Start'], case: ['area', 'Lernbereich'], progress: ['home', 'Start'], sources: ['home', 'Start'], index: ['home', 'Start'], news: ['home', 'Start'], exam: ['home', 'Start'], nine: ['home', 'Start'] };
+    const BACK = { train: ['skill', 'Anwendung'], area: ['home', 'Start'], skills: ['home', 'Start'], skill: ['home', 'Start'], cards: ['home', 'Start'], case: ['area', 'Lernbereich'], progress: ['home', 'Start'], sources: ['home', 'Start'], index: ['home', 'Start'], news: ['home', 'Start'], exam: ['home', 'Start'], nine: ['home', 'Start'], feedback: ['home', 'Start'] };
     const bk = BACK[screen] || ['home', 'Start'];
     const learnSet = ['area', 'skills', 'skill', 'cards', 'case', 'train', 'nine'];
     const activeTab = screen === 'exam' ? 'exam' : screen === 'progress' ? 'progress' : (learnSet.indexOf(screen) >= 0 ? 'area' : 'home');
