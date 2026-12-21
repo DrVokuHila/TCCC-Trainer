@@ -22,3 +22,9 @@ m = sub(m, "const tabs = [['home', 'Start'], ['area', 'Lernen'], ['progress', 'F
 # Zurück führt immer zur Startseite
 m = sub(m, "skills: ['area', 'Lernbereich'], skill: ['skills', 'Anwendungen'], cards: ['area', 'Lernbereich']", "skills: ['home', 'Start'], skill: ['home', 'Start'], cards: ['home', 'Start']")
 m = sub(m, "nine: ['area', 'Lernbereich'] };", "nine: ['home', 'Start'] };")
+
+# Feedback: eigene Kachel und eigener Bildschirm (Baustein Feedback.dc.html)
+m = sub(m, "['sources', 'Quellen', 'Leitlinien und Material']]", "['sources', 'Quellen', 'Leitlinien und Material'], ['feedback', 'Feedback geben', 'Lob, Fehler, fachliche Hinweise an Hauke', 'M4 5h16v11H9l-5 4z']]")
+m = sub(m, '<sc-if value="{{isNine}}" hint-placeholder-val="{{ false }}">', '<sc-if value="{{isFeedback}}" hint-placeholder-val="{{ false }}">\n<dc-import name="Feedback" hint-size="100%,900px"></dc-import>\n</sc-if>\n\n<sc-if value="{{isNine}}" hint-placeholder-val="{{ false }}">')
+m = sub(m, "isNine: screen === 'nine',", "isNine: screen === 'nine', isFeedback: screen === 'feedback',")
+m = sub(m, "nine: ['home', 'Start'] };", "nine: ['home', 'Start'], feedback: ['home', 'Start'] };")
