@@ -28,3 +28,16 @@ m = sub(m, "['sources', 'Quellen', 'Leitlinien und Material']]", "['sources', 'Q
 m = sub(m, '<sc-if value="{{isNine}}" hint-placeholder-val="{{ false }}">', '<sc-if value="{{isFeedback}}" hint-placeholder-val="{{ false }}">\n<dc-import name="Feedback" hint-size="100%,900px"></dc-import>\n</sc-if>\n\n<sc-if value="{{isNine}}" hint-placeholder-val="{{ false }}">')
 m = sub(m, "isNine: screen === 'nine',", "isNine: screen === 'nine', isFeedback: screen === 'feedback',")
 m = sub(m, "nine: ['home', 'Start'] };", "nine: ['home', 'Start'], feedback: ['home', 'Start'] };")
+
+# NDC: Lernpfad (Baustein Ndc.dc.html) statt der langen Steckbrief-Seite. nst = Station (0 = Übersicht)
+m = sub(m, '<sc-if value="{{isSkill}}" hint-placeholder-val="{{ false }}">', '<sc-if value="{{isNdc}}" hint-placeholder-val="{{ false }}">\n<dc-import name="Ndc" station="{{ndcSt}}" go="{{ndcGo}}" train="{{ndcTrain}}" tref="{{t3RefLearn}}" tready="{{t3Ready}}" tfail="{{t3Fail}}" spot="{{ndcSpot}}" pickspot="{{ndcPick}}"></dc-import>\n</sc-if>\n\n<sc-if value="{{isSkill}}" hint-placeholder-val="{{ false }}">')
+a, b = m.index('    const BRIEF = {'), m.index('    const brief = BRIEF[skill.id] || null;')
+m = m[:a] + "    const BRIEF = { ndc: { facts: [], secs: [] } }; // Texte stehen in Ndc.dc.html\n" + m[b:]
+m = sub(m, "isSkill: screen === 'skill',", "isSkill: screen === 'skill' && !brief, isNdc: screen === 'skill' && !!brief, ndcSt: s.nst || 0, ndcGo: (n) => this.setState({ nst: n }), ndcTrain: () => { this.setState({ nst: 0 }); TV.goTrain(); }, t3RefLearn: this.t3Ref('learn'), t3Ready: !!s.t3Ready, t3Fail: !!s.t3Fail, ndcSpot: s.nspot || 0, ndcPick: (i) => this.setState({ nspot: i }),")
+m = sub(m, "const openSkill = (id) => go('skill', { skill: id });", "const openSkill = (id) => go('skill', { skill: id, nst: 0 });")
+m = sub(m, "    this.t3Want = {\n", "    this.t3Want = {\n      learn: nd3 && screen === 'skill' && s.nst === 3 ? { look: 'bones', spots: SP3.map((sp, i) => ({ th: sp.th, y: sp.y, col: i > 1 ? 'hide' : i === (s.nspot || 0) ? 'ok' : 'dim' })), lung: 0, lungNow: true, view: s.nspot ? 'left' : 'front' } : null,\n")
+m = sub(m, "componentDidUpdate() { this.t3Push(); }", "componentDidUpdate() { this.t3Push(); const s = this.state; if (s.screen === 'train' && (s.skill || 'ndc') === 'ndc' && (s.tStep || 0) >= 2) { try { window.localStorage.setItem('tccc-ndc-uebung', '1'); } catch (e) { /* Vorschau ohne Speicher */ } } }")
+m = sub(m, "      back: s.scEx", "      back: screen === 'skill' && brief && s.nst ? () => this.setState({ nst: 0 }) : s.scEx")
+m = sub(m, "backLabel: s.scEx", "backLabel: screen === 'skill' && brief && s.nst ? 'Übersicht' : s.scEx")
+m = sub(m, "train: ['skill', 'Anwendung']", "train: ['skill', 'Lernpfad']")
+m = sub(m, "'Steckbrief und Übung am 3D-Brustkorb'", "'Lernpfad mit Übung am 3D-Brustkorb'")

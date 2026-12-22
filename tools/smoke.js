@@ -28,6 +28,15 @@ const server = http.createServer((req, res) => {
     await p.getByText('Lernkarten', { exact: true }).click(); await shot('2-lernkarten'); await back();
     await p.getByText('9-Liner MEDEVAC', { exact: true }).click(); await shot('3-9-liner'); await back();
     await p.getByText('Nadeldekompression (NDC)', { exact: true }).click(); await shot('4-ndc');
+    // Lernpfad: alle Stationen bis zur 3D-Übung
+    const tap = n => p.getByRole('button', { name: n }).first().click();
+    await tap('Starten: Verstehen'); await shot('5-verstehen');
+    await tap('Weiter: Erkennen'); await tap('Weiter: Ort finden'); await tap('Von der Seite'); await shot('6-ort');
+    await tap('Weiter: Ablauf'); await tap('Weiter: Kurz-Quiz');
+    for (let i = 0; i < 5; i++) { await p.locator('.nd button').first().click(); await tap(/Nächste Frage|Ergebnis ansehen/); }
+    await shot('7-quiz'); await tap('Zurück');
+    if (await p.locator('.nd li button[aria-label$="erledigt"]').count() !== 5) errs.push('Lernpfad: nicht alle 5 Stationen abgehakt');
+    await tap('3D-Übung starten'); await p.getByText('Training: NDC').waitFor({ timeout: 5000 });
   } catch (e) { errs.push('Ablauf: ' + e.message.split('\n')[0]); }
   await b.close(); server.close();
   if (errs.length) { console.log('FEHLER\n' + errs.join('\n')); process.exit(1); }

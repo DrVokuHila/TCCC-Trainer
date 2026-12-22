@@ -11,6 +11,7 @@ Test-Web-App zum Üben taktischer Verwundetenversorgung (TCCC, MARCH) auf dem Ha
 - Reine statische Seite, kein Server, kein npm. GitHub Pages veröffentlicht Branch `main` (Ordner `/`) unter https://drvokuhila.github.io/TCCC-Trainer/ (Groß-/Kleinschreibung im Pfad zählt).
 - `index.html` lädt `lib/` (React 18, three.js r149, fremder Code, nicht bearbeiten) und `dc-lite.js`, das die Bildschirme in `screens/` darstellt.
 - `screens/*.dc.html` werden NICHT von Hand bearbeitet: Quelle ist der Design-Entwurf (Kopie in `tools/src/`), Anpassungen für die Testversion in `tools/patch_main.py` und `tools/build.py`. Nach Änderungen: `python3 tools/build.py`.
+- NDC-Lernpfad (Übersicht, Verstehen, Erkennen, Ort finden, Ablauf, Kurz-Quiz): Texte und Zeichnung in `tools/src/Ndc.dc.html`. Die 3D-Übung selbst steckt in `Main.dc.html`.
 - `assets/thorax.glb`: 3D-Modell aus BodyParts3D (CC BY-SA 2.1 JP). Lizenzhinweis in `assets/LIZENZ-3D-MODELL.md` muss bleiben.
 - Lernstand liegt nur im `localStorage` des Geräts.
 
