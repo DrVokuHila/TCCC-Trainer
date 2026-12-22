@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NDC-Film</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.nf{display:flex;flex-direction:column;gap:16px}
+.nf svg.scene{display:block;width:100%;background:#FBFAF7;touch-action:pan-y}
+.nf svg.scene text{font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px;font-weight:500;paint-order:stroke;stroke:#FBFAF7;stroke-width:3px;stroke-linejoin:round}
+.nf .bar{position:relative;flex:1;height:44px;display:flex;align-items:center;gap:3px}
+.nf .bar>span{flex:none;height:6px;border-radius:3px;background:#D9D6CC;overflow:hidden}
+.nf .bar>span>span{display:block;width:100%;height:100%;background:#4B5E2A;transform:scaleX(0);transform-origin:0 50%}
+.nf .bar input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.nf .bar:focus-within{outline:2px solid #4B5E2A;outline-offset:2px;border-radius:8px}
+.nf .play{flex:none;width:44px;height:44px;border:none;border-radius:50%;background:#1E211B;color:#FFFFFF;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.nf .play:active{transform:scale(.96)}
+.nf .mon{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;background:#1E2420;color:#FFFFFF;text-align:center;font-variant-numeric:tabular-nums}
+.nf .mon span{display:block}
+</style>
+</helmet>
+<div class="nf" ref="{{rootRef}}">
+<div class="panel">
+<svg class="scene" viewBox="0 0 350 250" role="img" aria-label="{{alt}}">
+<defs>
+<path id="nfPL" d="M194 58 C236 52 276 98 286 150 C292 185 292 206 286 220 C258 198 214 200 190 212 Z"/>
+<path id="nfPR" d="M156 58 C114 52 74 98 64 150 C58 185 58 206 64 220 C92 198 136 200 160 212 Z"/>
+<clipPath id="nfCL"><use href="#nfPL"/></clipPath>
+<clipPath id="nfCR"><use href="#nfPR"/></clipPath>
+<clipPath id="nfBody"><path d="M146 -8 V24 Q146 38 120 44 L66 58 Q38 66 34 100 L26 270 H324 L316 100 Q312 66 284 58 L230 44 Q204 38 204 24 V-8 Z"/></clipPath>
+<linearGradient id="nfLg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBA193"/><stop offset="1" stop-color="#CE7365"/></linearGradient>
+<linearGradient id="nfHz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BC4C42"/><stop offset="1" stop-color="#862925"/></linearGradient>
+<linearGradient id="nfAir" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D5E7EF"/><stop offset="1" stop-color="#B4D3E1"/></linearGradient>
+</defs>
+<g data-k="cam">
+<path d="M146 -8 V24 Q146 38 120 44 L66 58 Q38 66 34 100 L26 270 H324 L316 100 Q312 66 284 58 L230 44 Q204 38 204 24 V-8 Z" fill="#F0DCC6" stroke="#C9AE8E" stroke-width="1.5"/>
+<g clip-path="url(#nfBody)">
+<path d="M62 214 C94 190 138 194 175 208 C212 194 256 190 288 214 V270 H62 Z" fill="#D9A08C"/>
+<path d="M205 57 C236 52 276 98 286 150 C292 185 292 206 286 226 M145 57 C114 52 74 98 64 150 C58 185 58 206 64 226" fill="none" stroke="#CF8472" stroke-width="30"/>
+<path d="M205 57 C236 52 276 98 286 150 C292 185 292 206 286 226 M145 57 C114 52 74 98 64 150 C58 185 58 206 64 226" fill="none" stroke="#DC9A88" stroke-width="22"/>
+<sc-for list="{{ribs}}" as="r"><g transform="{{r.tf}}"><ellipse cx="0" cy="0" rx="4.6" ry="6" fill="#F6EFDC" stroke="#BBA980" stroke-width="1"/><ellipse cx="0" cy="0" rx="2.4" ry="3.6" fill="#E3CFA6"/><circle cx="0" cy="7.6" r="1.1" fill="#4E6CA3"/><circle cx="0" cy="9.6" r="1" fill="#B83A33"/><circle cx="0" cy="11.4" r=".8" fill="#D9B23C"/></g></sc-for>
+</g>
+<g data-k="cavR"><g clip-path="url(#nfCR)"><use href="#nfPR" fill="#F7E3DC"/>
+<g data-k="lungR"><use href="#nfPR" fill="url(#nfLg)" stroke="#B9604F" stroke-width="1.5"/><path d="M150 106 C126 112 104 128 90 156 M136 111 C124 134 116 156 114 184 M128 114 C116 104 112 96 112 86 M104 134 C98 146 88 166 82 186 M118 150 C112 146 100 148 94 150 M124 128 C112 120 100 118 94 118" fill="none" stroke="#B4584B" stroke-width="1.8" stroke-linecap="round"/></g></g></g>
+<g data-k="cavL"><g clip-path="url(#nfCL)"><use href="#nfPL" fill="#F7E3DC"/><use href="#nfPL" data-k="air" fill="url(#nfAir)"/>
+<g data-k="tube"><rect x="-68" y="-1.7" width="66" height="3.4" rx="1.7" fill="#F7F9F5" stroke="#5F7F3B" stroke-width="1"/></g>
+<g data-k="lungL"><use href="#nfPL" fill="url(#nfLg)" stroke="#B9604F" stroke-width="1.5"/><path d="M200 106 C224 112 246 128 260 156 M214 111 C226 134 234 156 236 184 M222 114 C234 104 238 96 238 86 M246 134 C252 146 262 166 268 186 M232 150 C238 146 250 148 256 150 M226 128 C238 120 250 118 256 118" fill="none" stroke="#B4584B" stroke-width="1.8" stroke-linecap="round"/></g></g>
+<path d="M205 57 C236 52 276 98 286 150 C292 185 292 206 286 220" fill="none" stroke="#F3CFC6" stroke-width="1.6"/></g>
+<g data-k="wound" transform="translate(-2 -7)"><path d="M320 96 L306 99 L296 98 L282 100 L268 100 L269 110 L282 109 L297 110 L308 107 L321 108 Z" fill="#A83B2F"/><path d="M321 99 L306 101.5 L296 101 L282 103 L266 103 L267 108 L282 106.5 L297 107 L308 105 L321 105 Z" fill="#DCEBF1"/><g transform="translate(269 100)"><path data-k="flap" d="M-1.6 0 C-3 4 -2.4 8 -.8 11 C1 11.6 2.6 10.6 2.6 9 C2 6 2.4 3 2.6 0 Z" fill="#C55A4A" stroke="#7E261D" stroke-width=".7"/></g></g>
+<ellipse data-k="shot" cx="0" cy="0" rx="7" ry="2" fill="#4A4A42"/>
+<sc-for list="{{air}}" as="a"><circle class="a" cx="0" cy="0" r="{{a}}" fill="#FFFFFF" stroke="#5E98B4" stroke-width=".9" opacity="0"/></sc-for>
+<g data-k="press" fill="none" stroke="#234A5C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M262 132 H244 M250 126 L244 132 L250 138"/><path d="M266 170 H248 M254 164 L248 170 L254 176"/></g>
+<path data-k="vcsO" fill="none" stroke="#33507F" stroke-linecap="round"/><path data-k="vcs" fill="none" stroke="#6D8BBD" stroke-linecap="round"/>
+<path data-k="vciO" fill="none" stroke="#33507F" stroke-linecap="round"/><path data-k="vci" fill="none" stroke="#6D8BBD" stroke-linecap="round"/>
+<sc-for list="{{cells}}" as="c"><ellipse class="c" cx="0" cy="0" rx="2.3" ry="1.7" fill="#2B3F6E"/></sc-for>
+<path data-k="trO" fill="none" stroke="#A99C80" stroke-width="15"/><path data-k="tr" fill="none" stroke="#F1EBDC" stroke-width="12"/><path data-k="trR" fill="none" stroke="#BDB195" stroke-width="12" stroke-dasharray="1.6 7"/>
+<g data-k="heart">
+<path d="M-4 -52 L-25 -36 M4 -52 L25 -36" stroke="#A99C80" stroke-width="11" stroke-linecap="round"/><path d="M-4 -52 L-25 -36 M4 -52 L25 -36 M0 -58 V-50" stroke="#F1EBDC" stroke-width="8" stroke-linecap="round"/>
+<g data-k="beat"><path d="M-6 -28 C-8 -54 21 -56 21 -26" fill="none" stroke="#8E2D28" stroke-width="12"/><path d="M-6 -28 C-8 -54 21 -56 21 -26" fill="none" stroke="#C4574C" stroke-width="9"/>
+<path d="M-25 -13 C-21 -33 5 -37 19 -25 C41 -9 49 25 41 49 C27 59 -9 55 -21 37 C-29 23 -29 3 -25 -13 Z" fill="url(#nfHz)" stroke="#6E1E1B" stroke-width="1"/><path d="M8 -28 C14 -4 22 18 38 44 M14 -6 C22 -2 30 4 36 14 M20 14 C16 22 12 28 4 34" fill="none" stroke="#E08B74" stroke-width="1.6" stroke-linecap="round" opacity=".75"/></g></g>
+<g data-k="needle"><g data-k="hub"><rect x="-1" y="-5.5" width="9" height="11" rx="2" fill="#6E8A4A" stroke="#465B2B" stroke-width=".8"/></g><rect data-k="out" x="-34" y="-1.7" width="34" height="3.4" fill="#F7F9F5" stroke="#5F7F3B" stroke-width=".8"/><g data-k="steel"><path d="M-74 0 L-66 -1.2 V1.2 Z" fill="#5B6167"/><rect x="8" y="-4.5" width="13" height="9" rx="2" fill="#D4D8DA" stroke="#7F868B" stroke-width=".8"/></g></g>
+</g>
+<rect data-k="pale" x="0" y="0" width="350" height="250" fill="#6F8192" opacity="0" pointer-events="none"/>
+<sc-for list="{{labels}}" as="l"><g class="l" opacity="0"><line stroke="#1E211B" stroke-width="1"/><circle r="2" fill="#1E211B"/><text fill="#1E211B" text-anchor="{{l.a}}">{{l.t}}</text></g></sc-for>
+<g data-k="air2" opacity="0"><text x="14" y="24" data-k="brt" fill="#1E211B">Einatmen</text><rect x="14" y="32" width="64" height="4" rx="2" fill="#D9D6CC"/><rect data-k="brb" x="14" y="32" width="64" height="4" rx="2" fill="#4B5E2A"/></g>
+</svg>
+<sc-if value="{{film}}">
+<div class="mon" role="group" aria-label="Beispielwerte am Monitor"><sc-for list="{{vit}}" as="m"><div><span style="font-size: 11px; line-height: 16px; color: #AEBBAF">{{m}}</span><span class="vv" style="font-size: 20px; line-height: 24px; font-weight: 500"></span></div></sc-for></div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 8px 12px">
+<button class="play" onClick="{{toggle}}" aria-label="{{playL}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{playI}}"/></svg></button>
+<div class="bar"><sc-for list="{{segs}}" as="g"><span style="{{g}}"><span class="sf"></span></span></sc-for><input type="range" min="0" max="640" step="5" aria-label="Zeitleiste" onInput="{{seek}}" ref="{{rangeRef}}"></div>
+</div>
+</sc-if>
+<sc-if value="{{!film}}">
+<div style="padding: 12px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(30,33,27,.08)">
+<div class="segs" role="group" aria-label="Phase der Animation"><sc-for list="{{phases}}" as="p"><button class="seg" onClick="{{p.pick}}" aria-pressed="{{p.on}}">{{p.t}}</button></sc-for></div>
+<p style="font-size: 14px; line-height: 20px; min-height: 40px; padding: 0 4px">{{caption}}</p>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{film}}">
+<div style="min-height: 160px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 20px; line-height: 28px; font-weight: 500">{{cT}}</span><p style="font-size: 15px; line-height: 22px">{{cX}}</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="sub">Kapitel</p>
+<div class="panel"><sc-for list="{{chaps}}" as="c"><button class="row" onClick="{{c.pick}}" aria-current="{{c.on}}" style="{{c.st}}"><span style="flex: none; width: 20px; font-variant-numeric: tabular-nums; color: #5E6257">{{c.n}}</span><span>{{c.t}}</span></button></sc-for></div>
+<p class="sub" style="font-size: 12px; line-height: 18px">Vereinfachte Zeichnung, Zeit gerafft. Monitorwerte sind Beispiele.</p></div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":null,"default":"film"}}'>
+// Film Spannungspneumothorax + NDC. Alles hängt an der Filmzeit t (0-64 s): draw(t) setzt das Bild direkt im SVG, React nur Kapitel und Knöpfe.
+// mode 'home' = kurze Fassung für die Übersicht (Raffer, ohne Kamera), 'film' = alle Kapitel mit Nahaufnahmen.
+const END = 64;
+// [Beginn, Titel, Text]. Quellen stehen in Ndc.dc.html unter „Quellen zum Mechanismus“.
+const CH = [
+  [0, 'Normale Atmung', 'Beide Lungen füllen den Brustraum aus und bewegen sich mit jedem Atemzug mit.'],
+  [5, 'Verletzung', 'Schuss, Splitter, stumpfer Schlag oder Explosion verletzen Brustwand oder Lunge. Ein Luftleck entsteht.'],
+  [9.5, 'Ventilmechanismus', 'Beim Einatmen strömt Luft durch das Leck in den Pleuraspalt. Beim Ausatmen schließt es sich. Die Luft kommt nicht mehr hinaus.'],
+  [19, 'Lunge wird zusammengedrückt', 'Mit jedem Atemzug sammelt sich mehr Luft. Der Druck steigt und drückt die Lunge der verletzten Seite zusammen.'],
+  [26, 'Mittelfell verschiebt sich', 'Herz, Luftröhre und große Gefäße werden zur Gegenseite geschoben. Auch die gesunde Lunge wird zusammengedrückt.'],
+  [32, 'Hohlvenen werden abgedrückt', 'Obere und untere Hohlvene werden zusammengedrückt. Zum Herzen fließt weniger Blut zurück.'],
+  [41, 'Schock', 'Das Herz kann weniger Blut auswerfen. Unbehandelt führt der Weg von Atemnot über Schock zum Kreislaufstillstand.'],
+  [46.5, 'Nadeldekompression', 'Hier am 5. ICR, vordere Axillarlinie: senkrecht über den Oberrand der unteren Rippe, bis zum Ansatz. 5 bis 10 Sekunden halten, Nadel ziehen, Katheter belassen.'],
+  [56.5, 'Entlastung', 'Die Luft entweicht, die Lunge entfaltet sich wieder. Weniger Atemnot, SpO₂ steigt auf 90 % oder mehr. Das kann Minuten dauern, deshalb engmaschig neu beurteilen.']];
+const PH = [['Leck', 17, 'Bei jedem Atemzug strömt Luft in den Pleuraspalt und kann nicht mehr entweichen'], ['Druck', 40, 'Der Druck drückt Lunge, Herz und große Venen zusammen'], ['Nadel', END, 'Die Luft entweicht, die Lunge entfaltet sich wieder']];
+// Verläufe über die Filmzeit: [t, Wert]
+const K = {
+  col: [[9.5, 1], [19, 0.85], [20, 0.83], [26, 0.48], [32, 0.4], [40, 0.36], [51.5, 0.36], [56.5, 0.5], [63, 0.93]],
+  shift: [[25.5, 0], [31, 1], [40, 1.12], [52, 1.12], [56.5, 0.8], [62.5, 0.06]],
+  ven: [[27, 0], [32, 0.2], [34.5, 0.25], [39, 1], [52, 1], [56.5, 0.75], [62, 0.04]],
+  shock: [[40.5, 0], [44, 1], [52, 1], [62, 0.05]],
+  need: [[48.3, 62], [51, 0]], steel: [[54.2, 0], [55.8, 70]],
+  hr: [[5, 78], [9.5, 92], [19, 98], [26, 112], [32, 118], [40, 128], [45, 138], [52, 138], [63, 106]],
+  sp: [[5, 98], [9.5, 97], [19, 94], [26, 88], [32, 86], [40, 84], [45, 80], [52, 80], [63, 93]],
+  rr: [[5, 14], [9.5, 20], [19, 24], [26, 30], [40, 34], [45, 36], [52, 36], [63, 22]],
+  sy: [[19, 124], [26, 120], [32, 114], [40, 92], [45, 76], [52, 76], [63, 110]],
+  di: [[19, 80], [26, 78], [32, 74], [40, 60], [45, 48], [52, 48], [63, 70]],
+  per: [[5, 3.8], [9.5, 3.4], [19, 3.2], [22, 2.4], [32, 2], [55, 1.8], [62, 3]],
+  cx: [[5.6, 175], [7.4, 286], [18.6, 286], [20.4, 222], [25.6, 222], [27.2, 175], [32, 175], [34, 163], [40.6, 163], [42.2, 175], [46.4, 175], [48.2, 290], [56.4, 290], [58.4, 175]],
+  cy: [[5.6, 125], [7.4, 100], [18.6, 100], [20.4, 134], [25.6, 134], [27.2, 125], [32, 125], [34, 140], [40.6, 140], [42.2, 125], [46.4, 125], [48.2, 148], [56.4, 148], [58.4, 125]],
+  z: [[5.6, 1], [7.4, 3.3], [18.6, 3.3], [20.4, 1.5], [25.6, 1.5], [27.2, 1], [32, 1], [34, 1.5], [40.6, 1.5], [42.2, 1], [46.4, 1], [48.2, 3], [56.4, 3], [58.4, 1]]
+};
+const cl = (v, a, b) => Math.max(a, Math.min(b, v)), ease = (x) => { x = cl(x, 0, 1); return x * x * (3 - 2 * x); };
+const at = (k, t) => { const a = K[k]; if (t <= a[0][0]) return a[0][1]; for (let i = 1; i < a.length; i++) if (t < a[i][0]) return a[i - 1][1] + (a[i][1] - a[i - 1][1]) * ease((t - a[i - 1][0]) / (a[i][0] - a[i - 1][0])); return a[a.length - 1][1]; };
+const rise = (t, a, b) => ease((t - a) / (b - a)), win = (t, a, b) => Math.min(rise(t, a, a + 0.5), 1 - rise(t, b - 0.5, b));
+// Phasen (Atmung, Herz, Venenfluss) sind Integrale über die Zeit, damit Springen immer dasselbe Bild ergibt
+const DT = 0.05, TAB = (() => { const r = [[0, 0, 0]]; for (let i = 1; i <= END / DT + 1; i++) { const t = i * DT, p = r[i - 1]; r.push([p[0] + DT / at('per', t), p[1] + DT * at('hr', t) / 60, p[2] + DT * 0.34 * (1 - 0.86 * at('ven', t))]); } return r; })();
+const phase = (t, j) => { const x = cl(t / DT, 0, TAB.length - 1.001), i = Math.floor(x); return TAB[i][j] + (TAB[i + 1][j] - TAB[i][j]) * (x - i); };
+// Rand des linken Brustraums (Bezier aus nfPL)
+const EDGE = (() => { const P = [[[194, 58], [236, 52], [276, 98], [286, 150]], [[286, 150], [292, 185], [292, 206], [286, 220]], [[286, 220], [258, 198], [214, 200], [190, 212]]], r = [];
+  P.forEach((p, s) => { for (let i = 0; i < 40; i++) { const u = i / 40, v = 1 - u; r.push([0, 1].map((k) => v * v * v * p[0][k] + 3 * v * v * u * p[1][k] + 3 * v * u * u * p[2][k] + u * u * u * p[3][k]).concat(s)); } }); return r; })();
+const HIL = [204, 112], WND = [266, 98], NDL = [317, 148.5];
+const RIBS = [63, 88, 114, 135, 159, 183, 206].map((y) => { let b = 0; EDGE.forEach((e, i) => { if (e[2] < 2 && Math.abs(e[1] - y) < Math.abs(EDGE[b][1] - y)) b = i; }); const e = EDGE[b], f = EDGE[b + 1], L = Math.hypot(f[0] - e[0], f[1] - e[1]); return [e[0] + 8 * (f[1] - e[1]) / L, e[1] - 8 * (f[0] - e[0]) / L]; });
+const RIBT = RIBS.concat(RIBS.map(([x, y]) => [350 - x, y])).map(([x, y]) => ({ tf: 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')' }));
+let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+// Luftteilchen: strömen nur beim Einatmen durch die Wunde ein, Platz im Spalt zwischen Lunge und Brustwand, gehen durch den Katheter wieder hinaus
+const INH = (() => { const r = []; for (let t = 9.6; t < 32; t += 0.1) { const p = phase(t, 0) % 1; if (p > 0.08 && p < 0.42) r.push(t); } return r; })();
+const AIR = Array.from({ length: 48 }, (_, i) => { const t0 = INH[Math.floor((i + rnd() * 0.8) / 48 * INH.length)], c = at('col', t0 + 1.6), e = EDGE[4 + Math.floor(rnd() * 100)], f = cl(c + 0.05 + rnd() * (0.93 - c), 0, 0.96); return { t0, x: HIL[0] + (e[0] - HIL[0]) * f, y: HIL[1] + (e[1] - HIL[1]) * f, w: rnd() * 6.3, r: +(1.3 + rnd() * 1.3).toFixed(1), out: 51.2 + 8.5 * i / 48 }; });
+const CELLS = Array.from({ length: 16 }, (_, i) => ({ v: i % 2, o: (i >> 1) / 8, d: rnd() - 0.5 }));
+// Beschriftung: [Text, Ziel x, y, Versatz im Bild dx, dy, von, bis, auch in Kurzfassung]
+const LB = [
+  ['Lunge', 96, 150, 0, 0, 0, 5.4, 1], ['Herz', 184, 168, 0, 0, 0, 5.4, 1],
+  ['Pleuraspalt', 270.5, 113, -46, 34, 7.6, 18.4], ['Brustwand', 298, 85, 18, -40, 7.6, 11],
+  ['Leck offen', 264, 97, -56, -44, 9.8, 18.4], ['Leck zu', 266, 99, -56, -44, 9.8, 18.4],
+  ['Gefangene Luft', 268, 160, -20, 62, 20.6, 25.6], ['Verletzte Lunge', 228, 108, 44, -50, 21.5, 25.6],
+  ['Luftröhre', 168, 40, 62, -8, 28, 32], ['Herz', 172, 170, 0, 0, 28, 32],
+  ['Obere Hohlvene', 150, 88, -58, -26, 34.2, 40.4], ['Untere Hohlvene', 148, 206, -66, 0, 34.2, 40.4], ['Herz', 168, 160, 0, 0, 34.2, 40.4],
+  ['5. Rippe', 291.6, 135, 40, -44, 48.4, 56.2], ['6. Rippe', 295, 159, 44, 58, 48.4, 56.2], ['Gefäße und Nerv', 292, 144.5, -76, -56, 48.4, 53.8], ['5 bis 10 s halten', 290, 148.5, -60, 58, 51.2, 54.2], ['Katheter bleibt', 280, 148.5, -60, 58, 55, 56.4], ['Katheter', 322, 148, -6, 44, 59, 64]];
+const DYN = { 4: 1, 5: 2 };
+
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.t = 0;
+    this.state = { ch: 0, play: false };
+    this.rootRef = (el) => { this.root = el; };
+    this.rangeRef = (el) => { this.range = el; };
+    this.loop = this.loop.bind(this);
+  }
+  film() { return this.props.mode !== 'home'; }
+  start() { this.goal = END; this.t = 0; const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; if (calm && !this.film()) this.t = 40; this.draw(); this.setState({ ch: this.chap(), play: false }); if (!calm) this.run(); }
+  componentDidMount() { this.start(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); }
+  componentDidUpdate(pp) { if (pp.mode !== this.props.mode) { this.stop(); this.start(); } }
+  chap() { let i = 0; CH.forEach((c, k) => { if (this.t >= c[0]) i = k; }); return i; }
+  run() { cancelAnimationFrame(this.raf); this.last = 0; this.setState({ play: true }); this.raf = requestAnimationFrame(this.loop); }
+  stop() { cancelAnimationFrame(this.raf); this.setState({ play: false }); }
+  loop(now) {
+    const dt = this.last ? Math.min(0.1, (now - this.last) / 1000) : 0; this.last = now;
+    const d = this.goal - this.t, v = this.film() ? 1 : 5;
+    this.t = Math.abs(d) <= dt * v ? this.goal : this.t + Math.sign(d) * dt * v;
+    this.draw();
+    const ch = this.chap(); if (ch !== this.state.ch) this.setState({ ch });
+    if (this.t === this.goal) { this.stop(); return; }
+    this.raf = requestAnimationFrame(this.loop);
+  }
+  jump(t) { this.t = t; this.goal = END; this.draw(); this.setState({ ch: this.chap() }); }
+  draw() {
+    const R = this.root; if (!R) return;
+    if (!this.E || this.E.root !== R) { this.E = { root: R, k: {} }; R.querySelectorAll('[data-k]').forEach((e) => { this.E.k[e.getAttribute('data-k')] = e; }); ['a', 'c', 'l'].forEach((c) => { this.E[c] = [...R.querySelectorAll('.scene .' + c)]; }); }
+    const t = this.t, E = this.E, k = E.k, film = this.film(), S = (n, a, v) => k[n].setAttribute(a, v);
+    const p = phase(t, 0), b = (1 - Math.cos(p * 2 * Math.PI)) / 2, inh = Math.sin(p * 2 * Math.PI), beat = Math.pow(Math.max(0, Math.sin(phase(t, 1) * 2 * Math.PI)), 3);
+    const col = at('col', t), sh = at('shift', t), ven = at('ven', t), sx = -17 * sh, wd = rise(t, 5.35, 5.6);
+    const z = film ? at('z', t) : 1, cx = film ? at('cx', t) : 175, cy = film ? at('cy', t) : 125, pr = (x, y) => [175 + (x - cx) * z, 125 + (y - cy) * z];
+    S('cam', 'transform', 'translate(175 125) scale(' + z + ') translate(' + -cx + ' ' + -cy + ')');
+    // Atmung: Zwerchfell senkt sich; unter Druck bleibt die verletzte Seite gedehnt
+    const amp = 1 - 0.55 * at('shock', t), sc = (x, y, a, c) => 'translate(' + x + ' ' + y + ') scale(' + a + ' ' + c + ') translate(' + -x + ' ' + -y + ')';
+    S('cavR', 'transform', sc(175, 60, 1, 1 + 0.04 * b * amp)); const syL = 1 + 0.04 * b * amp * (0.3 + 0.7 * col) + 0.03 * sh; S('cavL', 'transform', sc(175, 60, 1, syL));
+    S('lungR', 'transform', sc(64, 140, 1 - 0.17 * sh, 1)); S('lungL', 'transform', 'translate(' + sx * 0.5 + ' 0) ' + sc(HIL[0], HIL[1], col * (1 + 0.02 * b), col * (1 + 0.02 * b)));
+    S('air', 'opacity', rise(t, 9.6, 11));
+    // Verletzung und Ventil: Gewebelappen öffnet beim Einatmen nach innen
+    const open = wd * Math.pow(Math.max(0, inh), 0.5);
+    S('wound', 'opacity', wd); S('flap', 'transform', 'rotate(' + (62 * open) + ')');
+    const sp = (t - 4.95) / 0.5; S('shot', 'opacity', sp > 0 && sp < 1 ? 1 : 0); S('shot', 'transform', 'translate(' + (384 - 120 * cl(sp, 0, 1)) + ' ' + (91 + 7 * cl(sp, 0, 1)) + ')');
+    AIR.forEach((a, i) => { const e = E.a[i], q = (t - a.t0) / 1.6, o = (t - a.out) / 1.5; if (q <= 0 || o >= 1) { e.setAttribute('opacity', 0); return; }
+      let x, y; const wx = a.x + sx * 0.25 + Math.sin(t * 1.3 + a.w) * 1.6, wy = a.y + Math.cos(t * 1.1 + a.w * 2) * 1.6;
+      if (o > 0) { const m = ease(o * 1.8), n = cl((o - 0.55) / 0.45, 0, 1); x = wx + (254 - wx) * m; y = wy + (NDL[1] - wy) * m; if (n > 0) { x = 254 + 92 * n; y = NDL[1]; } }
+      else if (q < 0.45) { const m = q / 0.45; x = 330 + (WND[0] - 4 - 330) * m; y = 95 + 3.5 * m + Math.sin(a.w + m * 5) * 0.8; }
+      else { const m = ease((q - 0.45) / 0.55); x = WND[0] - 4 + (wx - WND[0] + 4) * m; y = 98.5 + (wy - 98.5) * m; }
+      e.setAttribute('opacity', o > 0.85 ? (1 - o) / 0.15 : Math.min(1, q * 8)); e.setAttribute('transform', 'translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ')'); });
+    S('press', 'opacity', Math.min(rise(t, 22, 23), 1 - rise(t, 45, 46)) * 0.9); S('press', 'transform', 'translate(' + (sx * 0.6 - 3 * b) + ' 0)');
+    // Mittelfell: oben am Hals und unten am Zwerchfell fest, dazwischen verschoben
+    const hx = 175 + sx, wv = 13 - 9 * ven, S0 = [[157, 40], [156, 84], [158 + sx, 90], [159 + sx, 134]], I0 = [[163, 262], [163, 226], [161 + sx, 222], [162 + sx, 186]];
+    const d = (q) => 'M' + q[0] + ' C' + q[1] + ' ' + q[2] + ' ' + q[3];
+    ['vcs', 'vci'].forEach((n, i) => { const q = d(i ? I0 : S0); S(n, 'd', q); S(n + 'O', 'd', q); S(n, 'stroke-width', wv - 2); S(n + 'O', 'stroke-width', wv); });
+    const fl = phase(t, 2); CELLS.forEach((c, i) => { const u = (fl + c.o) % 1, v = 1 - u, q = c.v ? I0 : S0, B = (j) => v * v * v * q[0][j] + 3 * v * v * u * q[1][j] + 3 * v * u * u * q[2][j] + u * u * u * q[3][j]; const hid = ven > 0.5 && (i >> 1) % 2;
+      E.c[i].setAttribute('transform', 'translate(' + (B(0) + c.d * (wv - 6) * 0.8).toFixed(2) + ' ' + B(1).toFixed(2) + ') scale(' + (1 - 0.35 * ven) + ')'); E.c[i].setAttribute('opacity', Math.min(1, u * 8, v * 8) * (hid ? 1 - (ven - 0.5) * 2 : 1)); });
+    const tr = 'M175 -10 V20 C175 50 ' + hx + ' 56 ' + hx + ' 92'; ['tr', 'trO', 'trR'].forEach((n) => S(n, 'd', tr));
+    S('heart', 'transform', 'translate(' + hx + ' 147)'); S('beat', 'transform', 'translate(8 8) scale(' + ((1 - 0.12 * ven) * (1 - 0.05 * beat)) + ') translate(-8 -8)');
+    // Nadel: Ansatz sitzt an der Haut (NDL), Spitze nach innen; Stahl wird gezogen, Katheter bleibt
+    const nx = NDL[0] + at('need', t), no = rise(t, 48, 48.4); S('needle', 'opacity', no); S('needle', 'transform', 'translate(' + nx + ' ' + NDL[1] + ')'); S('tube', 'opacity', no); S('tube', 'transform', sc(175, 60, 1, 1 / syL) + ' translate(' + nx + ' ' + NDL[1] + ')');
+    const ow = cl(nx - 283, 34, 68); S('out', 'x', -ow); S('out', 'width', ow); // bis zur Innenseite der Brustwand, tiefer übernimmt tube
+    const st = at('steel', t); S('steel', 'transform', 'translate(' + st + ' 0)'); S('steel', 'opacity', 1 - rise(st, 40, 68));
+    S('pale', 'opacity', 0.12 * at('shock', t));
+    LB.forEach((l, i) => { const e = E.l[i]; let o = film ? win(t, l[5], l[6]) : l[7] ? 1 : 0; if (l[5] === 0 && film) o = 1 - rise(t, l[6] - 0.5, l[6]); if (DYN[i]) o *= (inh > 0) === (DYN[i] === 1) ? 1 : 0;
+      e.setAttribute('opacity', o); if (!o) return; const g = film ? pr(l[1], l[2]) : [l[1] + (i === 1 ? sx : 0), l[2]], x = g[0] + l[3], y = g[1] + l[4], lead = l[3] || l[4], c = e.children;
+      c[0].setAttribute('opacity', lead ? 1 : 0); c[1].setAttribute('opacity', lead ? 1 : 0); c[0].setAttribute('x1', g[0]); c[0].setAttribute('y1', g[1]); c[0].setAttribute('x2', x); c[0].setAttribute('y2', y + (l[4] < 0 ? 4 : -11)); c[1].setAttribute('cx', g[0]); c[1].setAttribute('cy', g[1]); c[2].setAttribute('x', x); c[2].setAttribute('y', y); });
+    S('air2', 'opacity', film ? 1 - rise(t, 26, 27) : 0); k.brt.textContent = inh > 0 ? 'Einatmen' : 'Ausatmen'; S('brb', 'width', 64 * b);
+    if (!film) return;
+    const V = R.querySelectorAll('.vv'), hr = Math.round(at('hr', t)), spo = Math.round(at('sp', t)), rr = Math.round(at('rr', t)), sy = Math.round(at('sy', t)), ok = '#FFFFFF', am = '#F0C05A', rd = '#F0806F';
+    [[hr, hr > 120 ? rd : hr > 100 ? am : ok], [spo, spo < 90 ? rd : spo < 94 ? am : ok], [rr, rr > 30 ? rd : rr > 20 ? am : ok], [sy + '/' + Math.round(at('di', t)), sy < 90 ? rd : sy < 100 ? am : ok]].forEach(([x, c], i) => { if (V[i]) { V[i].textContent = x; V[i].style.color = c; } });
+    R.querySelectorAll('.sf').forEach((e, i) => { const a = CH[i][0], z2 = CH[i + 1] ? CH[i + 1][0] : END; e.style.transform = 'scaleX(' + cl((t - a) / (z2 - a), 0, 1) + ')'; });
+    if (this.range) { this.range.value = Math.round(t * 10); this.range.setAttribute('aria-valuetext', CH[this.chap()][1]); }
+  }
+  renderVals() {
+    const s = this.state, film = this.film(), end = this.t >= END, c = CH[s.ch], pi = this.t <= 19 ? 0 : this.t <= 46 ? 1 : 2;
+    return {
+      rootRef: this.rootRef, rangeRef: this.rangeRef, film, ribs: RIBT, air: AIR.map((a) => a.r), cells: CELLS, labels: LB.map((l) => ({ t: l[0], a: 'middle' })), vit: ['HF /min', 'SpO₂ %', 'AF /min', 'RR mmHg'],
+      alt: 'Schnittbild des Brustkorbs von vorn: ' + (film ? c[1] : PH[pi][2]),
+      toggle: () => { if (s.play) return this.stop(); if (this.t >= END) this.jump(0); this.goal = END; this.run(); },
+      playL: s.play ? 'Pause' : end ? 'Noch einmal ansehen' : 'Abspielen', playI: s.play ? 'M7 5h4v14H7zM13 5h4v14h-4z' : end ? 'M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z' : 'M8 5v14l11-7z',
+      seek: (e) => { this.stop(); this.jump(+e.target.value / 10); },
+      segs: CH.map((x, i) => 'flex: ' + ((CH[i + 1] ? CH[i + 1][0] : END) - x[0]) + ' 1 0'), cT: c[1], cX: c[2],
+      chaps: CH.map((x, i) => ({ n: i + 1, t: x[1], on: String(i === s.ch), pick: () => { this.jump(x[0]); this.run(); }, st: 'min-height: 44px; padding: 8px 16px; gap: 8px; font-size: 15px; line-height: 20px; ' + (i ? 'border-top: 1px solid #E9E7E0; ' : '') + (i === s.ch ? 'background: #EEF2E6; font-weight: 500' : '') })),
+      phases: PH.map(([t, to], i) => ({ t, on: String(i === pi), pick: () => { this.goal = to; this.run(); } })), caption: PH[pi][2]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -19,5 +19,6 @@ k = (S / 'Karteikarten.dc.html').read_text()
 k = sub(k, '<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">\n<button onClick="{{plusDay}}"', '<div style="display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 8px">\n<button hidden onClick="{{plusDay}}"')
 k = sub(k, "'Zum Ausprobieren im Entwurf'", "'Lernstand auf diesem Gerät löschen'")
 (O / 'Karteikarten.dc.html').write_text(k)
-(O / 'Feedback.dc.html').write_text((S / 'Feedback.dc.html').read_text())
+for f in ('Feedback.dc.html', 'Ndc.dc.html', 'NdcFilm.dc.html'):
+    (O / f).write_text((S / f).read_text())
 print('ok', len(m), len(k))

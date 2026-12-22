@@ -171,6 +171,10 @@ button{font-family:inherit;cursor:pointer}
 </div>
 </sc-if>
 
+<sc-if value="{{isNdc}}" hint-placeholder-val="{{ false }}">
+<dc-import name="Ndc" station="{{ndcSt}}" go="{{ndcGo}}" train="{{ndcTrain}}" tref="{{t3RefLearn}}" tready="{{t3Ready}}" tfail="{{t3Fail}}" spot="{{ndcSpot}}" pickspot="{{ndcPick}}"></dc-import>
+</sc-if>
+
 <sc-if value="{{isSkill}}" hint-placeholder-val="{{ false }}">
 <div style="display: flex; flex-direction: column; gap: 16px">
 <div style="display: flex; gap: 8px; flex-wrap: wrap">
@@ -2009,7 +2013,7 @@ class Component extends DCLogic {
   }
   t3Push() { const w = this.t3Want || {}, c = this.t3c || {}; Object.keys(c).forEach((k) => { if (c[k]) c[k].sync(w[k]); }); }
   componentDidMount() { this.t3Push(); }
-  componentDidUpdate() { this.t3Push(); }
+  componentDidUpdate() { this.t3Push(); const s = this.state; if (s.screen === 'train' && (s.skill || 'ndc') === 'ndc' && (s.tStep || 0) >= 2) { try { window.localStorage.setItem('tccc-ndc-uebung', '1'); } catch (e) { /* Vorschau ohne Speicher */ } } }
   componentWillUnmount() { const c = this.t3c || {}; Object.keys(c).forEach((k) => { if (c[k]) c[k].dispose(); }); this.t3c = {}; }
   t3Glb() {
     if (!this._t3g) this._t3g = fetch((window.TCCC_GLB || 'assets/thorax.glb')).then((r) => { if (!r.ok) throw new Error('glb ' + r.status); return r.arrayBuffer(); });
@@ -2430,13 +2434,13 @@ class Component extends DCLogic {
     const effLv = isTn ? Math.max(cLv(user.code), (s.plv && s.plv[user.id]) || 0) : s.level;
     const level = LV[effLv - 1];
     const go = (sc, extra) => () => this.setState({ screen: sc, ...(extra || {}) });
-    const openSkill = (id) => go('skill', { skill: id });
+    const openSkill = (id) => go('skill', { skill: id, nst: 0 });
     const I = {
       area: 'M4 5h11a3 3 0 0 1 3 3v12H7a3 3 0 0 1-3-3zM8 9h6M8 13h6', sources: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7',
       index: 'M4 6h16M4 12h16M4 18h10', news: 'M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5',
       home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z', exam: 'M9 4h6v3H9zM7 5H5v16h14V5h-2M9 13l2 2 4-4', progress: 'M4 20V10M10 20V4M16 20v-7M22 20H2'
     };
-    const homeTiles = [['ndc', 'Nadeldekompression (NDC)', 'Steckbrief und Übung am 3D-Brustkorb', 'M12 3v18M7 8h10M8 13h8'], ['cards', 'Lernkarten', 'Wie Anki, mit Prüfungsdatum', 'M4 6h12v12H4zM8 3h12v12'], ['nine', '9-Liner MEDEVAC', 'Verwundetentransport anfordern, 4 Lagen', 'M3 9h13M16 9l3-3M5 9v4h9l2-4M8 13l-2 4M12 13l2 4M10 5v4M1 5h18'], ['sources', 'Quellen', 'Leitlinien und Material'], ['feedback', 'Feedback geben', 'Lob, Fehler, fachliche Hinweise an Hauke', 'M4 5h16v11H9l-5 4z']].map(([id, title, sub, ic], i) => ({
+    const homeTiles = [['ndc', 'Nadeldekompression (NDC)', 'Lernpfad mit Übung am 3D-Brustkorb', 'M12 3v18M7 8h10M8 13h8'], ['cards', 'Lernkarten', 'Wie Anki, mit Prüfungsdatum', 'M4 6h12v12H4zM8 3h12v12'], ['nine', '9-Liner MEDEVAC', 'Verwundetentransport anfordern, 4 Lagen', 'M3 9h13M16 9l3-3M5 9v4h9l2-4M8 13l-2 4M12 13l2 4M10 5v4M1 5h18'], ['sources', 'Quellen', 'Leitlinien und Material'], ['feedback', 'Feedback geben', 'Lob, Fehler, fachliche Hinweise an Hauke', 'M4 5h16v11H9l-5 4z']].map(([id, title, sub, ic], i) => ({
       title, sub, icon: ic || I[id], pick: id === 'ndc' ? openSkill('ndc') : id === 'nine' ? go('nine', { nl: { view: 'menu' } }) : go(id),
       style: 'min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px; text-align: left; background: transparent; color: #1E211B; border: none; ' + (i > 0 ? 'border-top: 1px solid #E9E7E0' : ''),
       subStyle: 'font-size: 13px; color: ' + (i === 0 ? '#E8EDDD' : '#5E6257')
@@ -2470,44 +2474,7 @@ class Component extends DCLogic {
       stepText: nextStep[0] ? 'Schritt ' + nextStep[0] + ' von ' + nextStep[1] : 'Noch nicht begonnen', btn: nextStep[0] ? 'Fortsetzen' : 'Starten', go: openSkill(nextSk.id),
       segs: Array.from({ length: nextStep[1] }, (_, i) => ({ style: 'height: 4px; border-radius: 2px; background: ' + (i < nextStep[0] ? '#4B5E2A' : '#E2E0D8') })) };
     const skill = SK.find((k) => k.id === skillId) || SK[0];
-    const BRIEF = {
-      ndc: {
-        lead: 'Spannungspneumothorax: Luft strömt bei jedem Atemzug in den Pleuraspalt und kann nicht mehr entweichen. Der Druck drückt Lunge, Herz und große Venen zusammen. Die Nadeldekompression (NDC) lässt die Luft ab.',
-        facts: [['Ort', '5. ICR vordere Axillarlinie oder 2. ICR Medioklavikularlinie, verletzte Seite'], ['Nadel', '14G oder 10G, 8,3 cm (3,25 Zoll)'], ['Technik', 'Senkrecht, über den Oberrand der unteren Rippe, bis zum Anschlag, 5–10 s halten'], ['Erfolg', 'Weniger Atemnot, SpO₂ steigt auf 90 % oder mehr']],
-        secs: [
-          { id: 'ueb', title: 'Überblick', sub: 'Was passiert, warum es eilt', blocks: [
-            { p: 'Nach Blutung und verlegtem Atemweg gehört der Spannungspneumothorax zu den wichtigsten vermeidbaren Todesursachen im Gefecht. Unbehandelt verläuft er von Atemnot über Schock bis zum Kreislaufstillstand, oft innerhalb von Minuten.' },
-            { p: 'TCCC behandelt deshalb früh: Rumpf- oder Explosionsverletzung plus Atemnot reichen. Auf späte Zeichen wird nicht gewartet.' },
-            { rows: [['Phase', 'Tactical Field Care, Buchstabe R in MARCH. Unter Feuer keine Maßnahmen am Brustkorb.'], ['Stufe', 'Ab CLS (deutscher CLS). Fingerthorakostomie nur mit entsprechender Ausbildung und Berechtigung.']] }] },
-          { id: 'path', title: 'Pathomechanismus', sub: 'Vom Leck zum Schock', blocks: [
-            { chain: ['Verletzung von Brustwand oder Lunge: Schuss, Splitter, stumpfer Schlag oder Explosion.', 'Ventil: Beim Einatmen strömt Luft in den Pleuraspalt, beim Ausatmen schließt sich das Leck. Die Luft bleibt gefangen.', 'Mit jedem Atemzug steigt der Druck. Die Lunge der verletzten Seite fällt zusammen und nimmt nicht mehr am Gasaustausch teil.', 'Der Überdruck schiebt das Mittelfell mit Herz und großen Gefäßen zur Gegenseite und drückt auch die gesunde Lunge zusammen.', 'Die Hohlvenen werden abgedrückt, weniger Blut fließt zum Herzen zurück. Das Herz pumpt weniger aus: obstruktiver Schock.', 'Hypoxie und Schock verstärken sich gegenseitig bis zum Kreislaufstillstand.'] },
-            { note: 'Überdruckbeatmung kann einen einfachen Pneumothorax schnell in einen Spannungspneumothorax verwandeln. Ein Chest Seal ohne Ventil verhindert ihn bei weiterem Luftleck nicht zuverlässig.' }] },
-          { id: 'sym', title: 'Symptome und Werte', sub: 'Welcher Mechanismus welches Zeichen macht', blocks: [
-            { head: 'Frühe Zeichen' },
-            { sign: [['Atemnot, schnelle Atmung', 'AF über 30 /min', 'Die kollabierte Lunge fällt aus, der Körper atmet schneller und flacher, um das auszugleichen.'], ['Sauerstoffsättigung fällt', 'SpO₂ unter 90 %', 'Weniger belüftete Lunge, weniger Sauerstoff im Blut. Dazu Unruhe und Angst.'], ['Atemgeräusch einseitig leise oder weg', 'nur verletzte Seite', 'In der zusammengefallenen Lunge strömt keine Luft. Der Brustkorb hebt sich dort weniger.'], ['Puls schnell und schwach', 'HF über 120 /min', 'Weniger Rückstrom zum Herzen, das Herz schlägt schneller, um das auszugleichen.']] },
-            { head: 'Späte Zeichen' },
-            { sign: [['Blutdruck fällt, Schock', 'RR syst. unter 90 mmHg', 'Das Herz kann nicht mehr genug auswerfen. Radialispuls kaum tastbar, Bewusstsein trübt ein.'], ['Gestaute Halsvenen', 'oft fehlend', 'Rückstau vor dem Herzen. Fehlt bei Blutverlust, im Feld unzuverlässig.'], ['Luftröhre zur Gegenseite verschoben', 'sehr spät', 'Mittelfell verschoben. Kaum zu tasten, nicht darauf warten.'], ['Hypersonorer Klopfschall', 'im Lärm nicht hörbar', 'Luft statt Lunge unter der Brustwand.']] },
-            { note: 'Richtwerte, keine festen Grenzen. TCCC-Verdacht: Rumpftrauma oder Explosion und mindestens eins von schwerer oder zunehmender Atemnot, Tachypnoe, einseitig fehlendem Atemgeräusch, SpO₂ unter 90 %, Schock oder traumatischem Kreislaufstillstand.' }] },
-          { id: 'tx', title: 'Behandlung', sub: 'Ablauf nach TCCC', blocks: [
-            { chain: ['Chest Seal vorhanden: am Rand anheben („burpen“) oder entfernen. Oft entweicht die Luft schon dadurch.', 'Pulsoxymeter anlegen. Rückenlage oder stabile Seitenlage.', 'Bessert es sich nicht: NDC auf der verletzten Seite. 5. ICR vordere Axillarlinie oder 2. ICR Medioklavikularlinie, nie medial der Mamillarlinie.', 'Senkrecht zur Brustwand, knapp über den Oberrand der unteren Rippe, bis zum Anschlag. 5–10 s halten, Nadel ziehen, Katheter liegen lassen.', 'Erfolg prüfen: weniger Atemnot, SpO₂ ab 90 % (kann Minuten dauern), bei Bewusstlosen kehren Bewusstsein oder Radialispuls zurück.', 'Kein Erfolg: zweite NDC am anderen Ort mit neuer Einheit, Gegenseite erwägen. Rückfall nach Erfolg: neue NDC am gleichen Ort mit neuer Einheit.', 'Schock bleibt trotzdem: an Spannungspneu denken. Je nach Qualifikation Fingerthorakostomie im 5. ICR vordere Axillarlinie.'] },
-            { note: 'Kreislaufstillstand nach Rumpf- oder Explosionsverletzung: beide Seiten entlasten, bevor die Maßnahmen beendet werden.' }] },
-          { id: 'hor', title: 'Horizonterweiterung', sub: 'Hintergrund für Fortgeschrittene', blocks: [
-            { rows: [['Warum 8,3 cm?', 'CT-Messungen bei Soldaten ergaben am 2. ICR Medioklavikularlinie im Mittel gut 5 cm Brustwand (Harcke 2007). Mit 5-cm-Kanülen wird die Pleura oft nicht erreicht. Zu kurze Nadel ist der häufigste Grund für ein Versagen.'],
-              ['Vorne oder seitlich?', 'Seit Change 17-02 lässt TCCC beide Orte gleichwertig zu. Seitlich ist die Brustwand oft dünner, der Katheter knickt aber bei Armbewegung leichter ab.'],
-              ['Ziviler Vergleich', 'Die deutsche S3-Leitlinie Polytrauma (2022) verlangt mindestens 5 cm Nadellänge. Scheitert die erste NDC, folgt dort sofort die Thorakostomie statt einer zweiten Nadel.'],
-              ['Katheter verlegt', 'Abknicken, Blut im Katheter oder ein sich schließender Kanal führen zum Rückfall. Deshalb engmaschig neu beurteilen und die alte Kanüle nie erneut vorschieben.'],
-              ['Große Höhe', 'Die Sättigung steigt nach der Entlastung in großer Höhe eventuell nicht über 90 %. Dann zählen Atemnot und Kreislauf.']] }] },
-          { id: 'dd', title: 'Differenzialdiagnosen', sub: 'Was sonst so aussehen kann', blocks: [
-            { dd: [['Einfacher Pneumothorax', 'Atemgeräusch leiser, aber Atmung und Kreislauf stabil, kein zunehmender Druck. Mit Rumpftrauma und Atemnot behandelt TCCC trotzdem wie einen Spannungspneu.'],
-              ['Hämatothorax', 'Blut statt Luft im Pleuraspalt. Klopfschall gedämpft statt hypersonor, deutliche Zeichen von Blutverlust. Die NDC bringt kaum Besserung.'],
-              ['Perikardtamponade', 'Verletzung nahe dem Herzen, Schock, leise Herztöne, gestaute Halsvenen. Atemgeräusch auf beiden Seiten normal.'],
-              ['Lungenkontusion, Explosionslunge', 'Nach Schlag oder Explosion. Hypoxie entwickelt sich eher langsam, beide Seiten belüftet, kein einseitiger Befund.'],
-              ['Verlegter Atemweg', 'Schnarchen, Gurgeln, Stridor, Gesichtsverletzung. Atemanstrengung ohne einseitigen Befund. A kommt vor R.'],
-              ['Hämorrhagischer Schock', 'Schock ohne deutliche Atemnot, beide Seiten belüftet, sichtbare oder vermutete Blutung. Blutstillung hat Vorrang.']] }] }
-        ],
-        src: 'Quellen: TCCC Guidelines (CoTCCC, Stand 25.01.2024); Butler FK et al., Change 17-02, JSOM 2018; S3-Leitlinie Polytrauma AWMF 187-023 (2022); Harcke HT et al., Mil Med 2007. Fachlich vor dem Einsatz prüfen lassen.'
-      }
-    };
+    const BRIEF = { ndc: { facts: [], secs: [] } }; // Texte stehen in Ndc.dc.html
     const brief = BRIEF[skill.id] || null;
     const bOpen = s.bOpen || {};
     const briefSecs = brief ? brief.secs.map((sc, si) => { const open = !!bOpen[sc.id];
@@ -3071,6 +3038,7 @@ class Component extends DCLogic {
     const t3Desi = real && s.rDesi && s.rDesi.pts ? { pts: s.rDesi.pts, wet: s.rSoak !== 'done' } : null;
     const t3Wiping = nd3 && real && !!s.rDesi && !s.rSoak && !tAnswered;
     this.t3Want = {
+      learn: nd3 && screen === 'skill' && s.nst === 3 ? { look: 'bones', spots: SP3.map((sp, i) => ({ th: sp.th, y: sp.y, col: i > 1 ? 'hide' : i === (s.nspot || 0) ? 'ok' : 'dim' })), lung: 0, lungNow: true, view: s.nspot ? 'left' : 'front' } : null,
       main: nd3 ? { look: real ? 'see' : 'bones', tri: tMode === 'guided', spots: t3Spots, desi: t3Desi, pin: (s.t3 && !s.t3.ok && t3Answered && (free || typeof s.tPicked !== 'number')) ? { th: s.t3.th, y: s.t3.y, ok: false } : null,
         hub: (s.t3 && s.t3.ok && t3Answered) ? { th: s.t3.th, y: s.t3.y, needle: true } : null, lung: 0, lungNow: true, locked: !!s.t3busy || t3Answered,
         tool: t3Wiping ? 'wipe' : (!tAnswered && !s.t3busy && !setupOn && (!real || s.t3Aim)) ? 'aim' : null, aim: !tAnswered && s.t3Aim ? s.t3Aim : null, snap: tMode === 'guided' } : null,
@@ -4244,7 +4212,7 @@ class Component extends DCLogic {
     };
     const page = PAGES[screen] || PAGES.sources;
     page.groups.forEach((g) => g.items.forEach((it) => { if (!it.pick) it.pick = () => {}; it.tagStyle = it.tag ? '' : 'display: none'; }));
-    const BACK = { train: ['skill', 'Anwendung'], area: ['home', 'Start'], skills: ['home', 'Start'], skill: ['home', 'Start'], cards: ['home', 'Start'], case: ['area', 'Lernbereich'], progress: ['home', 'Start'], sources: ['home', 'Start'], index: ['home', 'Start'], news: ['home', 'Start'], exam: ['home', 'Start'], nine: ['home', 'Start'], feedback: ['home', 'Start'] };
+    const BACK = { train: ['skill', 'Lernpfad'], area: ['home', 'Start'], skills: ['home', 'Start'], skill: ['home', 'Start'], cards: ['home', 'Start'], case: ['area', 'Lernbereich'], progress: ['home', 'Start'], sources: ['home', 'Start'], index: ['home', 'Start'], news: ['home', 'Start'], exam: ['home', 'Start'], nine: ['home', 'Start'], feedback: ['home', 'Start'] };
     const bk = BACK[screen] || ['home', 'Start'];
     const learnSet = ['area', 'skills', 'skill', 'cards', 'case', 'train', 'nine'];
     const activeTab = screen === 'exam' ? 'exam' : screen === 'progress' ? 'progress' : (learnSet.indexOf(screen) >= 0 ? 'area' : 'home');
@@ -4253,11 +4221,11 @@ class Component extends DCLogic {
     return {
       ...TV, ...SKV, ...CV, ...PV, ...NV, navStyle: 'display: grid; grid-template-columns: repeat(' + tabs.length + ', minmax(0, 1fr)); border-top: 1px solid #E2E0D8; background: #FFFFFF; padding: 8px 4px 16px',
       level, levels, homeTiles, homeMarch, homeWeak, homeTitle: isTn ? 'Lehrgang ' + user.code : isPr ? 'Prüfer-Ansicht' : 'Dein Training', homeSub: 'Stufe ' + level.code + ' · ' + level.name, tabs, filters, skillList, skill, march, options, page,
-      isHome: screen === 'home', notHome: screen !== 'home', isArea: screen === 'area', isSkills: screen === 'skills', isSkill: screen === 'skill',
+      isHome: screen === 'home', notHome: screen !== 'home', isArea: screen === 'area', isSkills: screen === 'skills', isSkill: screen === 'skill' && !brief, isNdc: screen === 'skill' && !!brief, ndcSt: s.nst || 0, ndcGo: (n) => this.setState({ nst: n }), ndcTrain: () => { this.setState({ nst: 0 }); TV.goTrain(); }, t3RefLearn: this.t3Ref('learn'), t3Ready: !!s.t3Ready, t3Fail: !!s.t3Fail, ndcSpot: s.nspot || 0, ndcPick: (i) => this.setState({ nspot: i }),
       isCards: screen === 'cards', cardsStart: this.props.startCards || 'home', isCase: screen === 'case', isProgress: screen === 'progress',
       isList: !!PAGES[screen], isIndex: screen === 'index', isTrain: screen === 'train',
-      back: s.scEx && screen === 'train' ? () => scFinishEx(true) : (screen === 'exam' && pAuthed && pv === 'person' ? () => this.setState({ pv: 'course' }) : (screen === 'exam' && pAuthed && pv === 'course' ? () => this.setState({ pv: 'courses' }) : go(bk[0]))),
-      backLabel: s.scEx && screen === 'train' ? 'Szenario (abbrechen)' : (screen === 'exam' && pAuthed && pv === 'person' ? 'Teilnehmer' : (screen === 'exam' && pAuthed && pv === 'course' ? 'Lehrgänge' : bk[1])),
+      back: screen === 'skill' && brief && s.nst ? () => this.setState({ nst: 0 }) : s.scEx && screen === 'train' ? () => scFinishEx(true) : (screen === 'exam' && pAuthed && pv === 'person' ? () => this.setState({ pv: 'course' }) : (screen === 'exam' && pAuthed && pv === 'course' ? () => this.setState({ pv: 'courses' }) : go(bk[0]))),
+      backLabel: screen === 'skill' && brief && s.nst ? 'Übersicht' : s.scEx && screen === 'train' ? 'Szenario (abbrechen)' : (screen === 'exam' && pAuthed && pv === 'person' ? 'Teilnehmer' : (screen === 'exam' && pAuthed && pv === 'course' ? 'Lehrgänge' : bk[1])),
       skTeaser: visSK.slice(0, 3).map((k) => k.name.replace(/ \(.*\)$/, '')).join(', ') + (visSK.length > 3 ? ' und mehr' : '') + ', Schritt für Schritt erklärt.', homeNext, skCountText: visSK.length + ' Anwendungen · ' + skDone + ' geübt', skProgText: skDone + ' von ' + visSK.length + ' Anwendungen geübt', scCountText: 'Lagen durchspielen · ' + visSC.length + ' Szenarien',
       goSkills: go('skills'), goCards: go('cards'), goCase: go('case'), goNdc: openSkill('ndc'),
       mLetter: MARCH[s.m].letter, mLabel: MARCH[s.m].label, cardPos: ci + 1, cardTotal: deck.length,
