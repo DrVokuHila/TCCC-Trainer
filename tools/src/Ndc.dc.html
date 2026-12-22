@@ -23,9 +23,7 @@
 .nd .seg{flex:1;min-height:44px;padding:4px 8px;border:none;border-radius:8px;background:transparent;font-size:14px;color:#5E6257;transition:background-color .15s}
 .nd .seg[aria-pressed=true]{background:#FFFFFF;color:#1E211B;font-weight:500;box-shadow:0 1px 2px rgba(30,33,27,.12)}
 .nd .segs{display:flex;gap:4px;padding:4px;border-radius:12px;background:#E9E7E0}
-.nd svg.lung g,.nd svg.lung .m{transition:transform .9s cubic-bezier(.3,0,.2,1),opacity .6s;transform-box:view-box}
-@media (prefers-reduced-motion:reduce){.nd svg.lung g,.nd svg.lung .m{transition:none}}
-</style>
+@media (prefers-reduced-motion:reduce){</style>
 </helmet>
 <div class="nd" ref="{{rootRef}}">
 
@@ -45,52 +43,7 @@
 </div>
 </sc-if>
 
-<sc-if value="{{showLung}}">
-<div class="panel">
-<svg class="lung" viewBox="0 0 350 236" width="100%" role="img" aria-label="{{v.alt}}" style="display: block; background: #FBFAF7">
-<defs>
-<clipPath id="ndcCL"><path d="M194 58 C236 52 276 98 286 150 C292 185 292 206 286 220 C258 198 214 200 190 212 Z"/></clipPath>
-<clipPath id="ndcCR"><path d="M156 58 C114 52 74 98 64 150 C58 185 58 206 64 220 C92 198 136 200 160 212 Z"/></clipPath>
-<linearGradient id="ndcLg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E79A8C"/><stop offset="1" stop-color="#CF7466"/></linearGradient>
-<linearGradient id="ndcHz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#B2453C"/><stop offset="1" stop-color="#8A2B27"/></linearGradient>
-</defs>
-<path d="M146 -4 V24 Q146 38 120 44 L66 58 Q38 66 34 100 L28 240 H322 L316 100 Q312 66 284 58 L230 44 Q204 38 204 24 V-4 Z" fill="#F0E0CD" stroke="#D3BC9F" stroke-width="1.5"/>
-<g clip-path="url(#ndcCR)">
-<rect x="50" y="40" width="120" height="190" fill="#F7E9E4"/>
-<g style="{{v.lungR}}"><path d="M154 62 C116 58 78 102 68 152 C62 184 62 202 67 214 C94 194 134 196 156 208 Z" fill="url(#ndcLg)"/><path d="M150 106 C126 112 104 128 90 156 M136 111 C124 134 116 156 114 184 M128 114 C116 104 112 96 112 86" fill="none" stroke="#B95F53" stroke-width="2" stroke-linecap="round"/></g>
-</g>
-<g clip-path="url(#ndcCL)">
-<rect x="180" y="40" width="120" height="190" fill="#F7E9E4"/>
-<rect class="m" x="180" y="40" width="120" height="190" fill="#C4DDE8" style="{{v.air}}"/>
-<g style="{{v.lungL}}"><path d="M196 62 C234 58 272 102 282 152 C288 184 288 202 283 214 C256 194 216 196 194 208 Z" fill="url(#ndcLg)"/><path d="M200 106 C224 112 246 128 260 156 M214 111 C226 134 234 156 236 184 M222 114 C234 104 238 96 238 86" fill="none" stroke="#B95F53" stroke-width="2" stroke-linecap="round"/></g>
-</g>
-<sc-for list="{{v.dots}}" as="d"><circle class="m" cx="0" cy="0" r="{{d.r}}" fill="#FFFFFF" stroke="#7FAAC0" stroke-width="1.5" style="{{d.s}}"/></sc-for>
-<g style="{{v.mid}}">
-<g style="{{v.cava}}"><path d="M150 54 h12 V132 h-12 Z M154 186 h12 V240 h-12 Z" fill="#5574A6"/></g>
-<path d="M168 -4 h14 V86 L204 104 L199 112 L175 96 L151 112 L146 104 L168 86 Z" fill="#EDE6D6" stroke="#B5A98F" stroke-width="1.5" stroke-linejoin="round"/>
-<path d="M168 10 h14 M168 22 h14 M168 34 h14 M168 46 h14 M168 58 h14 M168 70 h14" stroke="#B5A98F" stroke-width="1.5"/>
-<path d="M150 134 C154 114 180 110 194 122 C216 138 224 172 216 196 C202 206 166 202 154 184 C146 170 146 150 150 134 Z" fill="url(#ndcHz)"/>
-<path d="M170 122 C168 100 194 98 194 122" fill="none" stroke="#B2453C" stroke-width="10"/>
-<text x="183" y="166" text-anchor="middle" font-size="12" font-weight="500" fill="#FFFFFF">Herz</text>
-</g>
-<g fill="none" stroke="#FFFDF8" stroke-width="6" opacity=".5" stroke-linecap="round">
-<path d="M88 100 Q122 72 150 84 M74 126 Q112 96 144 108 M66 152 Q104 122 140 134 M62 178 Q100 148 138 160 M62 204 Q98 176 136 184"/>
-<path d="M262 100 Q228 72 200 84 M276 126 Q238 96 206 108 M284 152 Q246 122 210 134 M288 178 Q250 148 222 160 M288 204 Q252 176 224 184"/>
-</g>
-<text x="100" y="170" text-anchor="middle" font-size="12" font-weight="500" fill="#5A1F18">Lunge</text>
-<text class="m" x="262" y="196" text-anchor="middle" font-size="12" font-weight="500" fill="#234A5C" style="{{v.lbl}}">Luft</text>
-<g style="{{v.push}}" stroke="#234A5C" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M264 142 H242 M249 135 L242 142 L249 149"/></g>
-<g style="{{v.wound}}"><path d="M317 104 L309 108 L302 107 L295 112 L281 114 L282 121 L294 119 L303 117 L310 118 L318 115 Z" fill="#A23A2E"/><path d="M318 107 L303 111 L282 116 L283 119 L304 115 L318 112 Z" fill="#4A120D"/></g>
-<g style="{{v.needle}}"><rect x="258" y="170" width="66" height="5" rx="2.5" fill="#F4F6F4" stroke="#6E8A4A" stroke-width="1.5"/><rect x="318" y="164" width="12" height="17" rx="3" fill="#6E8A4A"/><g style="{{v.steel}}"><path d="M250 172.5 L259 170.5 V174.5 Z" fill="#6B7076"/><rect x="330" y="166" width="16" height="13" rx="3" fill="#C9CDD0" stroke="#8A9094"/></g></g>
-</svg>
-<sc-if value="{{isHome}}">
-<div style="padding: 12px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid rgba(30,33,27,.08)">
-<div class="segs" role="group" aria-label="Phase der Animation"><sc-for list="{{phases}}" as="p"><button class="seg" onClick="{{p.pick}}" aria-pressed="{{p.on}}">{{p.t}}</button></sc-for></div>
-<p style="font-size: 14px; line-height: 20px; min-height: 40px; padding: 0 4px">{{caption}}</p>
-</div>
-</sc-if>
-</div>
-</sc-if>
+<sc-if value="{{showFilm}}"><dc-import name="NdcFilm" mode="{{filmMode}}"></dc-import></sc-if>
 
 <sc-if value="{{isHome}}">
 <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column">
@@ -102,17 +55,6 @@
 </sc-for>
 </ol>
 <div style="position: sticky; bottom: -20px; margin: 0 -20px -20px; padding: 12px 20px 20px; background: #F4F3EF; border-top: 1px solid #E2E0D8"><button class="go" onClick="{{next.pick}}">{{next.t}}</button></div>
-</sc-if>
-
-<sc-if value="{{is1}}">
-<div style="display: flex; flex-direction: column">
-<sc-for list="{{chain}}" as="c">
-<div style="{{c.wrap}}">
-<button class="row" onClick="{{c.pick}}" aria-expanded="{{c.on}}" style="min-height: 44px"><span style="{{c.dot}}">{{c.n}}</span><span style="{{c.ts}}">{{c.t}}</span></button>
-<sc-if value="{{c.open}}"><p style="font-size: 15px; line-height: 22px; padding: 0 0 12px 36px">{{c.x}}</p></sc-if>
-</div>
-</sc-for>
-</div>
 </sc-if>
 
 <sc-if value="{{is2}}">
@@ -183,13 +125,6 @@
 // Lernpfad NDC. Steuerung von außen (Main): station 0 = Übersicht, 1-5 = Stationen; go(n), train(), 3D-Ansicht über tref/spot/pickspot.
 const KEY = 'tccc-ndc-pfad';
 const ST = [['Verstehen', 'Warum die Luft gefährlich wird'], ['Erkennen', 'Wann du entlasten musst'], ['Ort finden', 'Zwei Stellen am 3D-Brustkorb'], ['Ablauf', 'Sieben Schritte'], ['Kurz-Quiz', 'Fünf Fragen'], ['Üben in 3D', 'Selbst zielen und einstechen']];
-const CHAIN = [
-  ['Verletzung', 'Schuss, Splitter, stumpfer Schlag oder Explosion verletzen Brustwand oder Lunge.'],
-  ['Ventil', 'Beim Einatmen strömt Luft in den Pleuraspalt, beim Ausatmen schließt sich das Leck. Die Luft bleibt gefangen.'],
-  ['Lunge fällt zusammen', 'Mit jedem Atemzug steigt der Druck. Die Lunge der verletzten Seite fällt zusammen und nimmt nicht mehr am Gasaustausch teil.'],
-  ['Herz wird verschoben', 'Der Überdruck schiebt das Mittelfell mit Herz und großen Gefäßen zur Gegenseite und drückt auch die gesunde Lunge zusammen.'],
-  ['Hohlvenen werden abgedrückt', 'Weniger Blut fließt zum Herzen zurück. Das Herz pumpt weniger aus: obstruktiver Schock.'],
-  ['Kreislaufstillstand droht', 'Hypoxie und Schock verstärken sich gegenseitig bis zum Kreislaufstillstand.']];
 const SIGNS = ['Schwere oder zunehmende Atemnot', 'Schwere oder zunehmende schnelle Atmung', 'Atemgeräusch einseitig leise oder weg', 'Sauerstoffsättigung (SpO₂) unter 90 %', 'Schock', 'Traumatischer Kreislaufstillstand ohne offensichtlich tödliche Verletzungen'];
 const STEPS = [
   ['Chest Seal anheben oder entfernen', 'Oft entweicht die Luft schon dadurch'],
@@ -204,7 +139,8 @@ const MORE = {
   1: [
     ['Warum es eilt', [['', 'Nach Blutung und verlegtem Atemweg gehört der Spannungspneumothorax zu den wichtigsten vermeidbaren Todesursachen im Gefecht. Unbehandelt verläuft er von Atemnot über Schock bis zum Kreislaufstillstand, oft innerhalb von Minuten.'], ['', 'TCCC behandelt deshalb früh: Rumpf- oder Explosionsverletzung plus Atemnot reichen. Auf späte Zeichen wird nicht gewartet.']]],
     ['Beatmung und Chest Seal', [['', 'Überdruckbeatmung kann einen einfachen Pneumothorax schnell in einen Spannungspneumothorax verwandeln. Ein Chest Seal ohne Ventil verhindert ihn bei weiterem Luftleck nicht zuverlässig.']]],
-    ['Phase und Lernstufe', [['Phase', 'Tactical Field Care, Buchstabe R in MARCH. Unter Feuer keine Maßnahmen am Brustkorb.'], ['Stufe', 'Ab CLS (deutscher CLS). Fingerthorakostomie nur mit entsprechender Ausbildung und Berechtigung.']]]],
+    ['Phase und Lernstufe', [['Phase', 'Tactical Field Care, Buchstabe R in MARCH. Unter Feuer keine Maßnahmen am Brustkorb.'], ['Stufe', 'Ab CLS (deutscher CLS). Fingerthorakostomie nur mit entsprechender Ausbildung und Berechtigung.']]],
+    ['Quellen zum Mechanismus', [['Ventil, Druck, Mittelfell, Gegenlunge, Rückstrom', 'MSD Manual Profi-Ausgabe, Tension Pneumothorax (J. D. Forrester, Stand 10/2026).'], ['Hohlvenen', 'DocCheck Flexikon, Spannungspneumothorax (Stand 30.11.2026).'], ['Zeichen, NDC, Erfolg', 'Kontextdokument Spannungspneumothorax/NDC (12/2026) nach TCCC Guidelines.'], ['', 'Fachlich vor dem Einsatz prüfen lassen.']]]],
   2: [
     ['Frühe Zeichen und ihr Grund', [['Atemnot, schnelle Atmung · AF über 30 /min', 'Die kollabierte Lunge fällt aus, der Körper atmet schneller und flacher, um das auszugleichen.'], ['Sauerstoffsättigung fällt · SpO₂ unter 90 %', 'Weniger belüftete Lunge, weniger Sauerstoff im Blut. Dazu Unruhe und Angst.'], ['Atemgeräusch leise oder weg · nur verletzte Seite', 'In der zusammengefallenen Lunge strömt keine Luft. Der Brustkorb hebt sich dort weniger.'], ['Puls schnell und schwach · HF über 120 /min', 'Weniger Rückstrom zum Herzen, das Herz schlägt schneller, um das auszugleichen.'], ['', 'Richtwerte, keine festen Grenzen.']]],
     ['Späte Zeichen', [['Blutdruck fällt, Schock · RR syst. unter 90 mmHg', 'Das Herz kann nicht mehr genug auswerfen. Radialispuls kaum tastbar, Bewusstsein trübt ein.'], ['Gestaute Halsvenen · oft fehlend', 'Rückstau vor dem Herzen. Fehlt bei Blutverlust, im Feld unzuverlässig.'], ['Luftröhre zur Gegenseite verschoben · sehr spät', 'Mittelfell verschoben. Kaum zu tasten, nicht darauf warten.'], ['Hypersonorer Klopfschall · im Lärm nicht hörbar', 'Luft statt Lunge unter der Brustwand.']]],
@@ -226,9 +162,6 @@ const QUIZ = [
   [3, 'Wo punktierst du an der vorderen Axillarlinie?', ['Im 5. Zwischenrippenraum', 'Im 2. Zwischenrippenraum', 'Im 7. Zwischenrippenraum'], 'Seitlich gilt der 5. ICR. Der 2. ICR gehört zur Medioklavikularlinie. Unterhalb des 5. ICR drohen Verletzungen von Zwerchfell, Milz oder Leber.'],
   [4, 'Wo führst du die Nadel an der Rippe vorbei?', ['Über den Oberrand der unteren Rippe', 'Unter dem Unterrand der oberen Rippe', 'Egal, solange sie senkrecht steht'], 'Am Unterrand jeder Rippe verlaufen Gefäße und Nerv. Über dem Oberrand der unteren Rippe gehst du ihnen aus dem Weg.'],
   [4, 'Die erste NDC bringt keinen Erfolg. Was jetzt?', ['Zweite NDC, gleiche Seite, anderer Ort, neue Nadel', 'Alte Kanüle zurückziehen und noch einmal vorschieben', 'Zweite NDC am gleichen Ort mit neuer Nadel'], 'Kein Erfolg: anderer Punktionsort auf derselben Seite, neue Einheit. Der gleiche Ort gilt nur beim Rückfall nach einem Erfolg.']];
-// Phase der Zeichnung: 0 gesund, 1-6 = CHAIN, 7 Nadel sitzt, 8 entlastet
-const PHASES = [['Leck', 2, 'Bei jedem Atemzug strömt Luft in den Pleuraspalt und kann nicht mehr entweichen'], ['Druck', 5, 'Der Druck drückt Lunge, Herz und große Venen zusammen'], ['Nadel', 8, 'Die Luft entweicht, die Lunge entfaltet sich wieder']];
-const DOTS = [[268, 124, 4, 2], [258, 108, 3, 2], [272, 146, 3, 2], [246, 92, 4, 3], [276, 168, 4, 3], [262, 160, 3, 3], [266, 204, 3, 3], [228, 78, 3, 4], [248, 178, 4, 4], [232, 188, 3, 4], [252, 122, 3, 4]];
 const dotSt = (bg, fg, bd) => 'flex: none; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; background: ' + bg + '; color: ' + fg + '; border: 1.5px solid ' + bd;
 const lineSt = (last, col) => last ? 'display: none' : 'width: 2px; flex: 1; min-height: 8px; margin: 4px 0; background: ' + col;
 const sepRow = (i) => 'display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; ' + (i ? 'border-top: 1px solid #E9E7E0' : '');
@@ -239,60 +172,31 @@ class Component extends DCLogic {
     let d = {}, t = false;
     try { d = JSON.parse(window.localStorage.getItem(KEY) || '{}') || {}; t = !!window.localStorage.getItem('tccc-ndc-uebung'); } catch (e) { d = {}; }
     if (t) d[6] = 1;
-    this.state = { done: d, ph: 0, link: 0, open: null, qi: 0, ans: {}, ord: this.shuffle() };
+    this.state = { done: d, open: null, qi: 0, ans: {}, ord: this.shuffle() };
     this.rootRef = (el) => { this.root = el; };
   }
   shuffle() { return QUIZ.map(([, , o]) => { const p = o.map((_, i) => i); for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; } return p; }); }
-  // Übersicht: Ablauf einmal zeigen, danach steuert der Nutzer
-  play() {
-    clearInterval(this.tm);
-    if (this.props.station) return;
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { this.setState({ ph: 5 }); return; }
-    this.tm = setInterval(() => { const ph = this.state.ph + 1; if (ph >= 8) clearInterval(this.tm); this.setState({ ph }); }, 1400);
-  }
-  componentDidMount() { this.play(); }
-  componentWillUnmount() { clearInterval(this.tm); }
   componentDidUpdate(pp) {
     if (pp.station === this.props.station) return;
-    clearInterval(this.tm);
     const m = this.root && this.root.closest('main'); if (m) m.scrollTop = 0;
-    this.setState({ open: null, link: 0, ph: this.props.station ? 0 : 8, qi: 0, ans: {}, ord: this.shuffle() });
+    this.setState({ open: null, qi: 0, ans: {}, ord: this.shuffle() });
   }
   mark(n) { const done = Object.assign({}, this.state.done, { [n]: 1 }); try { window.localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) { /* Vorschau ohne Speicher */ } this.setState({ done }); }
   renderVals() {
     const s = this.state, P = this.props, n = P.station || 0, done = s.done;
     const goTo = (k) => (k === 6 ? P.train() : P.go(k));
-    // ---- Zeichnung ----
-    const ph = n === 1 ? s.link + 1 : s.ph, rel = ph >= 8, tens = ph >= 4 && !rel;
-    const kL = rel ? 0.94 : [1, 1, 0.86, 0.52, 0.42, 0.38, 0.36, 0.36][ph];
-    const v = {
-      alt: 'Schnittbild des Brustkorbs von vorn: ' + (n === 1 ? CHAIN[s.link][0] : ph < 3 ? PHASES[0][2] : ph < 7 ? PHASES[1][2] : PHASES[2][2]),
-      air: 'opacity: ' + (ph >= 2 ? 1 : 0), lbl: 'opacity: ' + (ph >= 3 && !rel ? 1 : 0), push: 'opacity: ' + (tens && ph < 7 ? 1 : 0),
-      lungL: 'transform-origin: 204px 112px; transform: scale(' + kL + ')',
-      lungR: 'transform-origin: 64px 150px; transform: scaleX(' + (tens ? 0.84 : 1) + ')',
-      mid: 'transform: translateX(' + (tens ? -16 : 0) + 'px)',
-      cava: 'transform-origin: 157px 120px; transform: scaleX(' + (ph >= 5 && !rel ? 0.35 : 1) + ')',
-      wound: 'opacity: ' + (ph >= 1 ? 1 : 0),
-      needle: 'opacity: ' + (ph >= 7 ? 1 : 0) + '; transform: translateX(' + (ph >= 7 ? 0 : 60) + 'px)',
-      steel: 'opacity: ' + (rel ? 0 : 1) + '; transform: translateX(' + (rel ? 24 : 0) + 'px)',
-      dots: DOTS.map(([x, y, r, from]) => { const on = ph >= from && !rel; const p = on ? [x, y] : rel ? [334, 172] : [306, 112]; return { r, s: 'opacity: ' + (on ? 1 : 0) + '; transform: translate(' + p[0] + 'px, ' + p[1] + 'px)' }; })
-    };
-    const pi = ph < 3 ? 0 : ph < 7 ? 1 : 2;
     const nextN = n ? n + 1 : ([1, 2, 3, 4, 5, 6].find((k) => !done[k]) || 6);
     // ---- Quiz ----
     const qz = n === 5, fin = s.qi >= QUIZ.length, cur = QUIZ[Math.min(s.qi, QUIZ.length - 1)], a = s.ans[s.qi], ans = a !== undefined;
     const right = QUIZ.filter((_, i) => s.ans[i] === 0).length;
     return {
       rootRef: this.rootRef, train: () => P.train(), tref: P.tref, tfail: P.tfail, loading: P.tready ? '' : '3D-Modell wird geladen …',
-      isHome: !n, inStation: !!n, is1: n === 1, is2: n === 2, is3: n === 3, is4: n === 4, isRead: n >= 1 && n <= 4, isAsk: qz && !fin, isResult: qz && fin, showLung: n < 2, v,
+      isHome: !n, inStation: !!n, is2: n === 2, is3: n === 3, is4: n === 4, isRead: n >= 1 && n <= 4, isAsk: qz && !fin, isResult: qz && fin, showFilm: n < 2, filmMode: n ? 'film' : 'home',
       title: n ? ST[n - 1][0] : '', posText: 'Station ' + n + ' von 6',
       bars: ST.map((_, i) => 'flex: 1; height: 4px; border-radius: 2px; background: ' + (i < n ? '#4B5E2A' : '#D9D6CC')),
-      phases: PHASES.map(([t, to], i) => ({ t, on: String(i === pi), pick: () => { clearInterval(this.tm); this.setState({ ph: to }); } })), caption: PHASES[pi][2],
       path: ST.map(([t, sub], i) => { const k = i + 1, d = !!done[k], nx = !d && k === nextN; return { n: k, t, s: sub, done: d, aria: 'Station ' + k + ': ' + t + (d ? ', erledigt' : ''), pick: () => goTo(k),
         dot: d ? dotSt('#4B5E2A', '#FFFFFF', '#4B5E2A') : nx ? dotSt('#FFFFFF', '#4B5E2A', '#4B5E2A') : dotSt('transparent', '#5E6257', '#C6C3B8'), line: lineSt(i === ST.length - 1, d ? '#4B5E2A' : '#D9D6CC') }; }),
       next: { t: (n || Object.keys(done).length ? (nextN === 6 && !n ? '' : 'Weiter: ') : 'Starten: ') + (nextN === 6 && !n ? '3D-Übung starten' : ST[nextN - 1][0]), pick: () => { if (n) this.mark(n); goTo(nextN); } },
-      chain: CHAIN.map(([t, x], i) => { const on = i === s.link; return { n: i + 1, t, x, open: on, on: String(on), pick: () => this.setState({ link: i }), wrap: i ? 'border-top: 1px solid #E2E0D8' : '',
-        dot: 'flex: none; width: 24px; font-size: 16px; font-weight: 500; font-variant-numeric: tabular-nums; color: ' + (on ? '#4B5E2A' : '#5E6257'), ts: 'font-size: 16px; line-height: 24px; font-weight: ' + (on ? 500 : 400) }; }),
       signs: SIGNS.map((k, i) => ({ k, st: sepRow(i) })),
       spots: [['Von vorn', 0], ['Von der Seite', 1]].map(([t, i]) => ({ t, on: String(P.spot === i), pick: () => P.pickspot(i) })),
       spotA: P.spot ? '5. Zwischenrippenraum (ICR)' : '2. Zwischenrippenraum (ICR)', spotB: P.spot ? 'Vordere Axillarlinie' : 'Medioklavikularlinie',

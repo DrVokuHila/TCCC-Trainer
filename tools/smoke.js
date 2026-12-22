@@ -31,6 +31,9 @@ const server = http.createServer((req, res) => {
     // Lernpfad: alle Stationen bis zur 3D-Übung
     const tap = n => p.getByRole('button', { name: n }).first().click();
     await tap('Starten: Verstehen'); await shot('5-verstehen');
+    // Film: letztes Kapitel anspringen, Monitor muss sich erholt haben
+    await p.getByRole('button', { name: /Entlastung/ }).click(); await p.getByRole('button', { name: 'Noch einmal ansehen' }).waitFor({ timeout: 12000 });
+    if (await p.locator('.vv').nth(1).innerText() !== '93') errs.push('Film: Endwert SpO2 stimmt nicht');
     await tap('Weiter: Erkennen'); await tap('Weiter: Ort finden'); await tap('Von der Seite'); await shot('6-ort');
     await tap('Weiter: Ablauf'); await tap('Weiter: Kurz-Quiz');
     for (let i = 0; i < 5; i++) { await p.locator('.nd button').first().click(); await tap(/Nächste Frage|Ergebnis ansehen/); }
